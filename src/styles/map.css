@@ -69,10 +69,11 @@
 .mk-town-solid { fill: var(--c-brick); }
 .mk-town-empty { fill: var(--c-paper); }
 .mk-town-half { fill: var(--c-brick); }
-.mk-neutral { fill: #66635d; stroke: white; stroke-width: 3; }
+.mk-neutral { fill: #a5a29b; }
 .mk-cluster-listing { fill: var(--c-green); stroke: white; stroke-width: 3; }
 .mk-cluster-town { fill: var(--c-brick); stroke: white; stroke-width: 3; stroke-linejoin: round; }
-.mk-cluster-neutral { fill: #66635d; stroke: white; stroke-width: 3; stroke-linejoin: round; }
+.mk-cluster-neutral { fill: #d4d1c8; stroke: #8f8b81; stroke-width: 1; }
+.mk-neutral-count { font: 600 12px var(--font-ui); fill: #34312d; }
 .mk-cluster-count { font: 600 14px var(--font-ui); fill: white; }
 
 .marker-icon:focus-visible svg { filter: drop-shadow(0 0 0 var(--c-focus)); outline: 3px solid var(--c-focus); outline-offset: 2px; border-radius: 2px; }

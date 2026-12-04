@@ -48,8 +48,8 @@ export function townIcon(tier) {
 }
 
 const neutralTown = svgIcon(
-  '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="5" class="mk-neutral"/></svg>',
-  18,
+  '<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" class="mk-neutral"/></svg>',
+  14,
 );
 export const neutralTownIcon = () => neutralTown;
 
@@ -57,8 +57,13 @@ const clusterIcons = new Map();
 export function clusterIcon(count, kind, neutral = false) {
   const key = `${kind}-${count}-${neutral}`;
   if (clusterIcons.has(key)) return clusterIcons.get(key);
+  if (kind === 'town' && neutral) {
+    const icon = svgIcon(`<svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><circle cx="13" cy="13" r="11" class="mk-cluster-neutral"/><text x="13" y="17" text-anchor="middle" class="mk-neutral-count">${Number(count)}</text></svg>`, 26);
+    clusterIcons.set(key, icon);
+    return icon;
+  }
   const shape = kind === 'town'
-    ? `<path d="M19 2 L36 19 L19 36 L2 19 Z" class="${neutral ? 'mk-cluster-neutral' : 'mk-cluster-town'}"/>`
+    ? '<path d="M19 2 L36 19 L19 36 L2 19 Z" class="mk-cluster-town"/>'
     : '<circle cx="19" cy="19" r="16" class="mk-cluster-listing"/>';
   const icon = svgIcon(`<svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true">${shape}<text x="19" y="24" text-anchor="middle" class="mk-cluster-count">${Number(count)}</text></svg>`, 38);
   clusterIcons.set(key, icon);

@@ -144,7 +144,7 @@ export function TownMarkers({ towns, activeIds, highlightedIds, onHighlight }) {
       highlighted={highlightedIds.includes(cluster.members[0].id)}
       position={[cluster.lat, cluster.lon]}
       icon={cluster.neutral ? neutralTownIcon() : townIcon(cluster.members[0].status_label)}
-      zIndexOffset={highlightedIds.includes(cluster.members[0].id) ? 1000 : 200}
+      zIndexOffset={highlightedIds.includes(cluster.members[0].id) ? 1000 : cluster.neutral ? -200 : 200}
       eventHandlers={{ mouseover: () => onHighlight([cluster.members[0].id]), mouseout: () => onHighlight([]) }}
       onFocus={() => onHighlight([cluster.members[0].id])}
       onBlur={() => onHighlight([])}
@@ -159,13 +159,13 @@ export function TownMarkers({ towns, activeIds, highlightedIds, onHighlight }) {
       highlighted={cluster.members.some((p) => highlightedIds.includes(p.id))}
       position={[cluster.lat, cluster.lon]}
       icon={clusterIcon(cluster.members.length, 'town', cluster.neutral)}
-      zIndexOffset={cluster.members.some((p) => highlightedIds.includes(p.id)) ? 1000 : 250}
+      zIndexOffset={cluster.members.some((p) => highlightedIds.includes(p.id)) ? 1000 : cluster.neutral ? -180 : 250}
       eventHandlers={{ mouseover: () => onHighlight(cluster.members.map((p) => p.id)), mouseout: () => onHighlight([]) }}
       onFocus={() => onHighlight(cluster.members.map((p) => p.id))}
       onBlur={() => onHighlight([])}
-      title={`${cluster.members.length} sundown database entries nearby: ${cluster.members.map((p) => p.place).join(', ')}`}
+      title={`${cluster.members.length} sundown database entries nearby: ${cluster.members.map((p) => p.place).join(', ')}${cluster.neutral ? ', outside chosen distance' : ''}`}
     >
-      <Tooltip direction="top">{cluster.members.map((p) => `${p.place}: ${p.status_label}`).join('; ')}</Tooltip>
+      <Tooltip direction="top">{cluster.members.map((p) => `${p.place}: ${p.status_label}`).join('; ')}{cluster.neutral ? ' (outside chosen distance)' : ''}</Tooltip>
       <Popup maxWidth={340}><TownClusterPopup members={cluster.members} /></Popup>
     </HighlightMarker>
   ));
