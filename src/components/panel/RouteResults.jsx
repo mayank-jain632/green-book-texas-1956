@@ -10,7 +10,11 @@ export function RouteResults({ route, view, buffer, onBuffer }) {
   const ref = useRef(null);
   useEffect(() => {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    ref.current?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+    const card = ref.current?.querySelector('.result-card');
+    const panel = ref.current?.closest('.panel');
+    if (!card || !panel) return;
+    const top = panel.scrollTop + card.getBoundingClientRect().top - panel.getBoundingClientRect().top - 16;
+    panel.scrollTo({ top, behavior: calm ? 'auto' : 'smooth' });
   }, [route.id]);
   const listingTowns = new Set(listings.map((l) => l.city)).size;
 
@@ -22,20 +26,21 @@ export function RouteResults({ route, view, buffer, onBuffer }) {
         &ldquo;Nearby&rdquo; here means within {buffer} miles of the road.
       </p>
 
-      <h3>Longest stretch with no Green Book listing within {buffer} miles</h3>
-      {gap.miles === null ? (
-        <p>Fewer than two Green Book listings are within {buffer} miles of this drive, so no stretch can be measured.</p>
-      ) : (
-        <>
-          <p className="big-number">{mi(gap.miles)}</p>
-          <p>
-            From {label(gap.from)} to {label(gap.to)}. It is the dotted orange line on the map.
-          </p>
-          {approx && (
-            <p className="map-note">At least one end is only placed at a town center, so this is approximate.</p>
-          )}
-        </>
-      )}
+      <div className="result-card">
+        <h3>Longest stretch with no Green Book listing within {buffer} miles</h3>
+        {gap.miles === null ? (
+          <p>Fewer than two Green Book listings are within {buffer} miles of this drive, so no stretch can be measured.</p>
+        ) : (
+          <>
+            <p className="big-number">{mi(gap.miles)}</p>
+            <p className="result-brackets">{label(gap.from)} to {label(gap.to)}</p>
+            <p>Distance along today&rsquo;s road between these two listed places, shown by the dotted orange line.</p>
+            {approx && (
+              <p className="map-note">At least one end is only placed at a town center, so this is approximate.</p>
+            )}
+          </>
+        )}
+      </div>
 
       <h3>Green Book listings along the drive</h3>
       <p>
