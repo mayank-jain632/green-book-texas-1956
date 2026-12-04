@@ -1,5 +1,7 @@
 import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react';
 
 export default defineConfig({
-  test: { include: ['tests/**/*.test.js'], coverage: { include: ['src/lib/**'] } },
+  plugins: [react()],
+  test: { include: ['tests/**/*.test.{js,jsx}'], coverage: { include: ['src/lib/**'] } },
 });
