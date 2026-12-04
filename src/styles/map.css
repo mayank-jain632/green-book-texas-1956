@@ -1,5 +1,16 @@
 .map-area { position: relative; min-height: 0; min-width: 0; }
 .texas-map { height: 100%; width: 100%; min-height: 0; background: var(--c-paper-deep); font-family: var(--font-ui); }
+.reset-view {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 600;
+  padding: var(--space-1) var(--space-2);
+  background: var(--c-paper);
+  color: var(--c-ink);
+  border: 1px solid var(--c-ink);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+}
 
 /* Mute the OpenStreetMap tiles so markers and routes read first. */
 .texas-map .leaflet-tile-pane { filter: grayscale(0.55) sepia(0.2) contrast(0.95); }

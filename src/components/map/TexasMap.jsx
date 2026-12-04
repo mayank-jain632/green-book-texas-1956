@@ -1,24 +1,32 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MapContainer, Polyline, TileLayer, useMap } from 'react-leaflet';
 import { ListingMarkers, TownMarkers } from './MapLayers.jsx';
 import { cumulativeMiles, sliceRoute } from '../../lib/routeMetrics.js';
 import { splitByQuality } from '../../lib/groupListings.js';
 
-const TEXAS_BOUNDS = [[25.6, -106.8], [36.6, -93.3]];
+const TEXAS_BOUNDS = [[25.82, -106.66], [36.51, -93.49]];
+const PAN_BOUNDS = [[24.8, -107.9], [37.5, -92.2]];
+const FIT_PADDING = [32, 32];
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-function FitToRoute({ route }) {
+function FitToRoute({ route, resetCount }) {
   const map = useMap();
   useEffect(() => {
-    const motion = !prefersReducedMotion();
-    if (route) {
-      const latLngs = route.coordinates.map(([lon, lat]) => [lat, lon]);
-      map.fitBounds(latLngs, { padding: [40, 40], animate: motion });
-    } else {
-      map.fitBounds(TEXAS_BOUNDS, { animate: motion });
-    }
-  }, [map, route]);
+    const fit = () => {
+      const texasZoom = map.getBoundsZoom(TEXAS_BOUNDS);
+      map.setMinZoom(Math.max(3, Math.floor((texasZoom - 0.75) * 4) / 4));
+      const bounds = route ? route.coordinates.map(([lon, lat]) => [lat, lon]) : TEXAS_BOUNDS;
+      map.fitBounds(bounds, {
+        padding: FIT_PADDING,
+        maxZoom: route ? 8 : 6,
+        animate: !prefersReducedMotion(),
+      });
+    };
+    fit();
+    map.on('resize', fit);
+    return () => map.off('resize', fit);
+  }, [map, route, resetCount]);
   return null;
 }
 
@@ -35,6 +43,7 @@ function InvalidateOnContainerResize() {
 }
 
 export function TexasMap({ listings, towns, showListings, showTowns, route, view }) {
+  const [resetCount, setResetCount] = useState(0);
   const split = useMemo(() => splitByQuality(listings), [listings]);
   const cumulative = useMemo(() => (route ? cumulativeMiles(route.coordinates) : null), [route]);
 
@@ -51,8 +60,12 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
   }, [route, view, cumulative]);
 
   return (
+    <>
     <MapContainer
       bounds={TEXAS_BOUNDS}
+      maxBounds={PAN_BOUNDS}
+      maxBoundsViscosity={1}
+      zoomSnap={0.25}
       className="texas-map"
       zoomAnimation={!prefersReducedMotion()}
       aria-label="Map of Texas showing 1956 Green Book listings and sundown town database entries"
@@ -62,7 +75,7 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         maxZoom={18}
       />
-      <FitToRoute route={route} />
+      <FitToRoute route={route} resetCount={resetCount} />
       <InvalidateOnContainerResize />
       {route && (
         <Polyline
@@ -81,5 +94,9 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
       {showListings && <ListingMarkers placed={split.placed} groups={split.groups} activeIds={activeIds} />}
       {showTowns && <TownMarkers towns={towns} activeIds={activeIds} />}
     </MapContainer>
+    <button type="button" className="reset-view" onClick={() => setResetCount((n) => n + 1)}>
+      Reset view
+    </button>
+    </>
   );
 }
