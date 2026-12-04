@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { MAX_BUFFER, MIN_BUFFER } from './RouteControls.jsx';
 import { RouteStrip } from './RouteStrip.jsx';
 import { routeView } from '../../lib/routeMetrics.js';
+import { sensitivityFinding } from '../../lib/sensitivityFinding.js';
 
 const mi = (n) => `${Math.round(n)} miles`;
 const label = (p) => `${p.name} (${p.city}${p.location_quality === 'address match' ? '' : ', placed at town center'})`;
@@ -75,6 +76,7 @@ export function RouteResults({ route, routes, view, buffer, onBuffer, highlighte
         )}
         <div className="sensitivity">
           <h3>How the gap changes with distance</h3>
+          <p className="sensitivity-finding">{sensitivityFinding(route.name, sensitivity.find((row) => row.route.id === route.id).gaps)}</p>
           <table>
             <thead><tr><th scope="col">Drive</th><th scope="col">5 mi</th><th scope="col">10 mi</th><th scope="col">25 mi</th></tr></thead>
             <tbody>
