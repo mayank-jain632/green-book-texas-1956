@@ -70,6 +70,22 @@ test('a sundown marker opens by keyboard and links to its source entry', async (
   );
 });
 
+test('phone popup heading clears controls and hides marker tooltips', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openApp(page);
+  await page.getByLabel(/Houston to Orange/).check();
+  const marker = page.locator('.leaflet-marker-icon[title*="Vidor"]').first();
+  await marker.focus();
+  await page.keyboard.press('Enter');
+  const popup = page.locator('.leaflet-popup');
+  const heading = popup.getByText('Later research, not information a 1956 traveler had');
+  await expect(heading).toBeVisible();
+  await expect(page.locator('.reset-view')).toBeHidden();
+  await expect(page.locator('.leaflet-tooltip:visible')).toHaveCount(0);
+  const [headingBox, mapBox] = await Promise.all([heading.boundingBox(), page.locator('.map-area').boundingBox()]);
+  expect(headingBox.y).toBeGreaterThanOrEqual(mapBox.y);
+});
+
 test('a listing popup shows the location quality flag', async ({ page }) => {
   await openApp(page);
   await page.locator('.leaflet-marker-icon[title*="Hotel Theresa"]').first().focus();

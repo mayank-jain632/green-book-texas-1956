@@ -7,8 +7,9 @@ import { clusterPlaces } from '../../lib/clusterPlaces.js';
 
 const DIMMED = 0.35;
 const opacityFor = (isActive) => (isActive ? 1 : DIMMED);
+const POPUP_PADDING = { autoPanPaddingTopLeft: [16, 72], autoPanPaddingBottomRight: [16, 20] };
 
-function HighlightMarker({ highlighted, onFocus, onBlur, children, ...props }) {
+function HighlightMarker({ highlighted, onFocus, onBlur, children, eventHandlers, ...props }) {
   const markerRef = useRef(null);
   useEffect(() => {
     markerRef.current?.getElement()?.classList.toggle('is-highlighted', highlighted);
@@ -17,7 +18,7 @@ function HighlightMarker({ highlighted, onFocus, onBlur, children, ...props }) {
     const element = markerRef.current?.getElement();
     const marker = markerRef.current;
     if (!element || !marker) return;
-    const focus = () => { onFocus?.(); marker.openTooltip(); };
+    const focus = () => { onFocus?.(); if (!marker.isPopupOpen()) marker.openTooltip(); };
     const blur = () => { onBlur?.(); marker.closeTooltip(); };
     element.addEventListener('focus', focus);
     element.addEventListener('blur', blur);
@@ -26,7 +27,21 @@ function HighlightMarker({ highlighted, onFocus, onBlur, children, ...props }) {
       element.removeEventListener('blur', blur);
     };
   }, [onFocus, onBlur]);
-  return <Marker ref={markerRef} {...props}>{children}</Marker>;
+  return (
+    <Marker
+      ref={markerRef}
+      {...props}
+      eventHandlers={{
+        ...eventHandlers,
+        popupopen: (event) => {
+          markerRef.current?.closeTooltip();
+          eventHandlers?.popupopen?.(event);
+        },
+      }}
+    >
+      {children}
+    </Marker>
+  );
 }
 
 function useClusters(places, threshold = 38) {
@@ -91,7 +106,7 @@ export function ListingMarkers({ placed, groups, activeIds, highlightedIds, onHi
           onBlur={() => onHighlight([])}
           title={`${cluster.members[0].name}, ${cluster.members[0].city} (Green Book listing, address match)`}
         >
-          <Popup maxWidth={320}>
+          <Popup maxWidth={320} {...POPUP_PADDING}>
             <ListingPopup listing={cluster.members[0]} />
           </Popup>
         </HighlightMarker>
@@ -108,7 +123,7 @@ export function ListingMarkers({ placed, groups, activeIds, highlightedIds, onHi
           onBlur={() => onHighlight([])}
           title={`${cluster.members.length} Green Book listings nearby: ${cluster.members.map((p) => p.name).join(', ')}`}
         >
-          <Popup maxWidth={340}><ListingClusterPopup members={cluster.members} /></Popup>
+          <Popup maxWidth={340} {...POPUP_PADDING}><ListingClusterPopup members={cluster.members} /></Popup>
         </HighlightMarker>
       ))}
       {groups.map((group) => (
@@ -124,7 +139,7 @@ export function ListingMarkers({ placed, groups, activeIds, highlightedIds, onHi
           onBlur={() => onHighlight([])}
           title={`${group.members.length} Green Book listings in ${group.city}, approximate (city)`}
         >
-          <Popup maxWidth={340}>
+          <Popup maxWidth={340} {...POPUP_PADDING}>
             <CityGroupPopup group={group} />
           </Popup>
         </HighlightMarker>
@@ -151,7 +166,7 @@ export function TownMarkers({ towns, activeIds, highlightedIds, onHighlight }) {
       title={`${cluster.members[0].place}: sundown database entry, ${cluster.members[0].status_label}${cluster.neutral ? ', outside chosen distance' : ''}`}
     >
       <Tooltip direction="top">{cluster.members[0].place}: {cluster.members[0].status_label}</Tooltip>
-      <Popup maxWidth={340}><TownPopup town={cluster.members[0]} /></Popup>
+      <Popup maxWidth={340} {...POPUP_PADDING}><TownPopup town={cluster.members[0]} /></Popup>
     </HighlightMarker>
   ) : (
     <HighlightMarker
@@ -166,7 +181,7 @@ export function TownMarkers({ towns, activeIds, highlightedIds, onHighlight }) {
       title={`${cluster.members.length} sundown database entries nearby: ${cluster.members.map((p) => p.place).join(', ')}${cluster.neutral ? ', outside chosen distance' : ''}`}
     >
       <Tooltip direction="top">{cluster.members.map((p) => `${p.place}: ${p.status_label}`).join('; ')}{cluster.neutral ? ' (outside chosen distance)' : ''}</Tooltip>
-      <Popup maxWidth={340}><TownClusterPopup members={cluster.members} /></Popup>
+      <Popup maxWidth={340} {...POPUP_PADDING}><TownClusterPopup members={cluster.members} /></Popup>
     </HighlightMarker>
   ));
 }

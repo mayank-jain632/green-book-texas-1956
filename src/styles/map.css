@@ -46,6 +46,9 @@
 /* Keep road and town names legible while markers retain their white outlines. */
 .texas-map .leaflet-tile-pane { opacity: 0.88; }
 .map-area:has(.leaflet-popup) .map-legend { visibility: hidden; }
+.map-area:has(.leaflet-popup) .reset-view,
+.map-area:has(.leaflet-popup) .map-caption,
+.map-area:has(.leaflet-popup) .leaflet-tooltip { visibility: hidden; }
 
 .map-caption {
   position: absolute;
