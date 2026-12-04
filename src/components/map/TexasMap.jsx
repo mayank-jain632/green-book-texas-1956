@@ -12,9 +12,12 @@ const FIT_PADDING = [32, 32];
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-function fitPadding(map, route) {
-  if (!route) return { padding: FIT_PADDING };
+export function fitPadding(map, route) {
   const size = map.getSize();
+  if (document.documentElement.clientWidth < 900) {
+    return { paddingTopLeft: [20, 20], paddingBottomRight: [20, 32] };
+  }
+  if (!route) return { padding: FIT_PADDING };
   const legend = map.getContainer().parentElement?.querySelector('.map-legend');
   const rect = legend?.open ? legend.getBoundingClientRect() : null;
   return {
@@ -34,8 +37,8 @@ function visiblePoints(view, showListings, showTowns) {
 }
 
 function fitMap(map, route, view, showListings, showTowns) {
-  const texasZoom = map.getBoundsZoom(TEXAS_BOUNDS);
-  map.setMinZoom(Math.max(3, Math.floor((texasZoom - 0.75) * 4) / 4));
+  const texasZoom = map.getBoundsZoom(TEXAS_BOUNDS, false, fitPadding(map, null).padding || [20, 32]);
+  map.setMinZoom(Math.max(3, Math.floor((texasZoom - 1) * 4) / 4));
   const bounds = route ? [
     ...route.coordinates.map(([lon, lat]) => [lat, lon]),
     ...visiblePoints(view, showListings, showTowns),
@@ -43,7 +46,7 @@ function fitMap(map, route, view, showListings, showTowns) {
   map.fitBounds(bounds, {
     ...fitPadding(map, route),
     maxZoom: route ? 8 : undefined,
-    animate: !prefersReducedMotion(),
+    animate: false,
   });
 }
 
@@ -63,12 +66,44 @@ function FitToRoute({ route, view, buffer, showListings, showTowns, resetCount, 
   const viewRef = useRef(view);
   viewRef.current = view;
   const previousRef = useRef({ routeId: route?.id, buffer });
+  const fitRef = useRef(null);
+  fitRef.current = () => fitMap(map, route, viewRef.current, showListings, showTowns);
   useEffect(() => {
-    const fit = () => fitMap(map, route, viewRef.current, showListings, showTowns);
+    let firstFrame;
     let secondFrame;
-    const firstFrame = requestAnimationFrame(() => { secondFrame = requestAnimationFrame(fit); });
-    map.on('resize', fit);
-    return () => { cancelAnimationFrame(firstFrame); cancelAnimationFrame(secondFrame); map.off('resize', fit); };
+    const fitAfterLayout = () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+      firstFrame = requestAnimationFrame(() => {
+        secondFrame = requestAnimationFrame(() => {
+          const container = map.getContainer();
+          if (!container.clientWidth || !container.clientHeight) return;
+          map.invalidateSize({ pan: false, animate: false });
+          fitRef.current();
+        });
+      });
+    };
+    const observer = new ResizeObserver(fitAfterLayout);
+    observer.observe(map.getContainer());
+    fitAfterLayout();
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+      observer.disconnect();
+    };
+  }, [map]);
+  useEffect(() => {
+    let firstFrame;
+    let secondFrame;
+    firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => {
+        const container = map.getContainer();
+        if (!container.clientWidth || !container.clientHeight) return;
+        map.invalidateSize({ pan: false, animate: false });
+        fitRef.current();
+      });
+    });
+    return () => { cancelAnimationFrame(firstFrame); cancelAnimationFrame(secondFrame); };
   }, [map, route, resetCount, settledCount, showListings, showTowns]);
   useEffect(() => {
     const previous = previousRef.current;
@@ -81,18 +116,6 @@ function FitToRoute({ route, view, buffer, showListings, showTowns, resetCount, 
     });
     return () => cancelAnimationFrame(frame);
   }, [map, route, buffer, view, showListings, showTowns]);
-  return null;
-}
-
-function InvalidateOnContainerResize() {
-  const map = useMap();
-  useEffect(() => {
-    const observer = new ResizeObserver(() => {
-      map.invalidateSize({ pan: false, animate: false });
-    });
-    observer.observe(map.getContainer());
-    return () => observer.disconnect();
-  }, [map]);
   return null;
 }
 
@@ -152,7 +175,6 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
       <AttributionControl prefix='State outlines: U.S. Census Bureau via us-atlas | Leaflet' />
       <BaseMap />
       <FitToRoute route={route} view={view} buffer={buffer} showListings={showListings} showTowns={showTowns} resetCount={resetCount} settledCount={settledCount} />
-      <InvalidateOnContainerResize />
       {route && (
         <Polyline
           positions={route.coordinates.map(([lon, lat]) => [lat, lon])}

@@ -29,6 +29,8 @@
 }
 .map-legend summary { position: sticky; top: 0; z-index: 1; margin: 0; background: var(--c-paper); }
 .map-legend[open] summary { margin-bottom: var(--space-2); border-bottom: 1px solid var(--c-rule); }
+.map-legend:not([open]) { width: auto; max-height: none; overflow: visible; scrollbar-gutter: auto; }
+.map-legend:not([open]) summary { display: block; padding: 0.15rem 0.35rem; }
 .map-legend .legend { font-size: 0.72rem; }
 .map-legend .legend li { margin-bottom: 0.1rem; }
 .map-legend .muted { margin: var(--space-2) 0 0; font-size: 0.7rem; }

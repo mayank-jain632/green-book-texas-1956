@@ -1,14 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { listingIcon, cityGroupIcon, townIcon } from '../map/markerIcons.js';
 
 const iconHtml = (icon) => ({ __html: icon.options.html });
-const STORAGE_KEY = 'map-legend-open';
-const initiallyOpen = () => {
+const storageKey = (narrow) => `map-legend-open-${narrow ? 'phone' : 'desktop'}`;
+const savedOpen = (narrow) => {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(storageKey(narrow));
     if (saved !== null) return saved === '1';
   } catch { /* use the screen-size default */ }
-  return !window.matchMedia?.('(max-width: 40rem)').matches;
+  return !narrow;
 };
 
 const ITEMS = [
@@ -20,15 +20,33 @@ const ITEMS = [
 ];
 
 export function Legend() {
-  const [open, setOpen] = useState(initiallyOpen);
-  const updateOpen = (event) => {
-    const next = event.currentTarget.open;
+  const [open, setOpen] = useState(false);
+  const narrowRef = useRef(true);
+  useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const narrow = document.documentElement.clientWidth < 900;
+        narrowRef.current = narrow;
+        setOpen(savedOpen(narrow));
+      });
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.documentElement);
+    window.addEventListener('resize', measure);
+    measure();
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener('resize', measure); };
+  }, []);
+  const toggleOpen = (event) => {
+    event.preventDefault();
+    const next = !open;
     setOpen(next);
-    try { localStorage.setItem(STORAGE_KEY, next ? '1' : '0'); } catch { /* storage unavailable */ }
+    try { localStorage.setItem(storageKey(narrowRef.current), next ? '1' : '0'); } catch { /* storage unavailable */ }
   };
   return (
-    <details className="map-legend" open={open} onToggle={updateOpen}>
-      <summary>Map key</summary>
+    <details className="map-legend" open={open}>
+      <summary onClick={toggleOpen}>Map key</summary>
       <ul className="legend">
         {ITEMS.map((item) => (
           <li key={item.text}>

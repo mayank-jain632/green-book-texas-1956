@@ -120,7 +120,7 @@ for (const width of [390, 768]) {
     await expect(page.locator('.result-card .big-number')).toHaveText('84 miles');
     await expect(page.locator('.route-strip')).toBeVisible();
     await expect(page.getByText('How far off the road would a traveler go for a listing?')).toBeVisible();
-    if (width === 390) await expect(page.locator('.map-legend')).not.toHaveAttribute('open', '');
+    await expect(page.locator('.map-legend')).not.toHaveAttribute('open', '');
   });
 }
 
