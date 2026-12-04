@@ -16,27 +16,29 @@
   z-index: 600;
   right: var(--space-3);
   bottom: 2.5rem;
-  width: min(19rem, calc(100% - 2rem));
-  max-height: min(65dvh, 27rem);
+  width: min(15rem, calc(100% - 2rem));
+  max-height: min(34dvh, 16rem);
   overflow-y: auto;
   padding: var(--space-2);
   background: var(--c-paper);
   border: 1px solid var(--c-ink);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
-  font: 400 0.78rem var(--font-ui);
+  font: 400 0.72rem/1.25 var(--font-ui);
 }
 .map-legend summary { margin: 0; }
 .map-legend[open] summary { margin-bottom: var(--space-2); border-bottom: 1px solid var(--c-rule); }
-.map-legend .legend { font-size: 0.78rem; }
-.map-legend .muted { margin: var(--space-2) 0 0; font-size: 0.74rem; }
+.map-legend .legend { font-size: 0.72rem; }
+.map-legend .legend li { margin-bottom: 0.1rem; }
+.map-legend .muted { margin: var(--space-2) 0 0; font-size: 0.7rem; }
 .legend-gap { display: flex; align-items: center; gap: var(--space-2); }
 .legend-gap span { display: inline-block; width: 1.5rem; border-top: 5px dotted var(--c-gap); }
 @media (max-width: 52rem) {
-  .map-legend { max-height: 32dvh; right: var(--space-2); }
+  .map-legend { max-height: 25dvh; right: var(--space-2); }
 }
 
-/* Keep the street context quiet so markers and routes read first. */
-.texas-map .leaflet-tile-pane { filter: grayscale(0.92) sepia(0.12) brightness(1.08) contrast(0.86); }
+/* A translucent tile pane keeps road context while reducing label clutter. */
+.texas-map .leaflet-tile-pane { opacity: 0.48; }
+.map-area:has(.leaflet-popup) .map-legend { visibility: hidden; }
 
 .map-caption {
   position: absolute;
@@ -73,7 +75,7 @@
 
 .marker-icon:focus-visible svg { filter: drop-shadow(0 0 0 var(--c-focus)); outline: 3px solid var(--c-focus); outline-offset: 2px; border-radius: 2px; }
 
-.leaflet-popup-content { margin: var(--space-3); max-width: 19rem; font: 400 0.9rem/1.45 var(--font-serif); color: var(--c-ink); }
+.leaflet-popup-content { margin: var(--space-3); max-width: 19rem; max-height: min(55dvh, 24rem); overflow-y: auto; font: 400 0.9rem/1.45 var(--font-serif); color: var(--c-ink); }
 .leaflet-popup-content-wrapper { border-radius: 2px; background: var(--c-paper); }
 .leaflet-popup-tip { background: var(--c-paper); }
 .popup h3 { font-size: 1.05rem; margin: 0 0 var(--space-1); }

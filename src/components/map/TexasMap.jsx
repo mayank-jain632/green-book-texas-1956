@@ -20,7 +20,7 @@ function FitToRoute({ route, resetCount }) {
       const bounds = route ? route.coordinates.map(([lon, lat]) => [lat, lon]) : TEXAS_BOUNDS;
       map.fitBounds(bounds, {
         padding: FIT_PADDING,
-        maxZoom: route ? 8 : 6,
+        maxZoom: route ? 8 : undefined,
         animate: !prefersReducedMotion(),
       });
     };
@@ -66,7 +66,7 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
       bounds={TEXAS_BOUNDS}
       maxBounds={PAN_BOUNDS}
       maxBoundsViscosity={1}
-      zoomSnap={0.25}
+      zoomSnap={0.5}
       className="texas-map"
       zoomAnimation={!prefersReducedMotion()}
       aria-label="Map of Texas showing 1956 Green Book listings and sundown town database entries"
@@ -76,6 +76,7 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
         subdomains="abc"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>'
         maxZoom={18}
+        updateWhenZooming={false}
       />
       <FitToRoute route={route} resetCount={resetCount} />
       <InvalidateOnContainerResize />
