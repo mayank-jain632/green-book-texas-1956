@@ -47,11 +47,11 @@ export async function saveViewImage() {
   try {
     mapImage = await toCanvas(map, options);
     if (result) {
-      const resultHeight = Math.ceil(Math.max(result.getBoundingClientRect().height, result.scrollHeight + 2));
+      const resultHeight = Math.ceil(Math.max(result.getBoundingClientRect().height, result.scrollHeight) + 8);
       resultImage = await toCanvas(result, {
         ...options,
         height: resultHeight,
-        style: { height: `${resultHeight}px`, maxHeight: 'none', overflow: 'visible' },
+        style: { boxSizing: 'border-box', height: `${resultHeight}px`, maxHeight: 'none', overflow: 'visible' },
       });
     }
   } finally {

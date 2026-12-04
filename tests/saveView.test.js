@@ -65,7 +65,7 @@ it('closes overlays during capture, restores them, and requests the full result 
   URL.revokeObjectURL = vi.fn();
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
   await saveViewImage();
-  expect(toCanvas.mock.calls[1][1].height).toBe(922);
+  expect(toCanvas.mock.calls[1][1].height).toBe(928);
   expect(popupOpen).toBe(true);
   expect(tooltipOpen).toBe(true);
   expect(ctx.drawImage).toHaveBeenCalledTimes(2);
