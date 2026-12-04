@@ -6,7 +6,7 @@ import { routeView } from '../../lib/routeMetrics.js';
 const mi = (n) => `${Math.round(n)} miles`;
 const label = (p) => `${p.name} (${p.city}${p.location_quality === 'address match' ? '' : ', placed at town center'})`;
 
-export function RouteResults({ route, routes, view, buffer, onBuffer, highlightedIds, onHighlight, allListings, allTowns }) {
+export function RouteResults({ route, routes, view, buffer, onBuffer, highlightedIds, onHighlight, allListings, allTowns, onResultVisible }) {
   const { gap, listings, towns } = view;
   const approx = gap.miles !== null && [gap.from, gap.to].some((p) => p.location_quality !== 'address match');
   const ref = useRef(null);
@@ -17,7 +17,16 @@ export function RouteResults({ route, routes, view, buffer, onBuffer, highlighte
     if (!card || !panel) return;
     const top = panel.scrollTop + card.getBoundingClientRect().top - panel.getBoundingClientRect().top - 16;
     panel.scrollTo({ top, behavior: calm ? 'auto' : 'smooth' });
-  }, [route.id]);
+    let finished = false;
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      onResultVisible?.();
+    };
+    panel.addEventListener('scrollend', done, { once: true });
+    const fallback = setTimeout(done, calm ? 0 : 600);
+    return () => { panel.removeEventListener('scrollend', done); clearTimeout(fallback); };
+  }, [route.id, onResultVisible]);
   const listingTowns = new Set(listings.map((l) => l.city)).size;
   const sensitivity = useMemo(() => routes.map((r) => ({
     route: r,

@@ -5,7 +5,7 @@ import { RouteResults } from './RouteResults.jsx';
 import { ViewControls } from './ViewControls.jsx';
 import { saveViewImage } from '../../lib/saveView.js';
 
-export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute, buffer, onBuffer, highlightedIds, onHighlight, allListings, allTowns, aboutOpen, onAboutToggle }) {
+export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute, buffer, onBuffer, highlightedIds, onHighlight, allListings, allTowns, aboutOpen, onAboutToggle, onResultVisible }) {
   const [exportStatus, setExportStatus] = useState('');
   const exportImage = async () => {
     setExportStatus('Creating image...');
@@ -37,7 +37,7 @@ export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute,
       </header>
       <RouteControls routes={routes} routeId={routeId} onRoute={onRoute} />
       {route ? (
-        <RouteResults route={route} routes={routes} view={view} buffer={buffer} onBuffer={onBuffer} highlightedIds={highlightedIds} onHighlight={onHighlight} allListings={allListings} allTowns={allTowns} />
+        <RouteResults route={route} routes={routes} view={view} buffer={buffer} onBuffer={onBuffer} highlightedIds={highlightedIds} onHighlight={onHighlight} allListings={allListings} allTowns={allTowns} onResultVisible={onResultVisible} />
       ) : (
         <p className="muted distance-prompt">Pick a drive to see how distance changes the result.</p>
       )}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ContentNote } from './components/ContentNote.jsx';
 import { TexasMap } from './components/map/TexasMap.jsx';
 import { Panel } from './components/panel/Panel.jsx';
@@ -16,6 +16,8 @@ export default function App() {
   const [buffer, setBuffer] = useState(initial.buffer);
   const [highlightedIds, setHighlightedIds] = useState([]);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [settledCount, setSettledCount] = useState(0);
+  const onResultVisible = useCallback(() => setSettledCount((count) => count + 1), []);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -69,6 +71,7 @@ export default function App() {
         onHighlight={setHighlightedIds}
         allListings={projected.listings}
         allTowns={projected.sundown}
+        onResultVisible={onResultVisible}
         aboutOpen={aboutOpen}
         onAboutToggle={(event) => setAboutOpen(event.currentTarget.open)}
       />
@@ -80,6 +83,8 @@ export default function App() {
           showTowns={layers.towns}
           route={route}
           view={view}
+          buffer={buffer}
+          settledCount={settledCount}
           highlightedIds={highlightedIds}
           onHighlight={setHighlightedIds}
         />

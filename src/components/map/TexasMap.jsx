@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AttributionControl, GeoJSON, MapContainer, Polyline, TileLayer, useMap } from 'react-leaflet';
 import { ListingMarkers, TownMarkers } from './MapLayers.jsx';
 import { cumulativeMiles, sliceRoute } from '../../lib/routeMetrics.js';
@@ -12,23 +12,75 @@ const FIT_PADDING = [32, 32];
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-function FitToRoute({ route, resetCount }) {
+function fitPadding(map, route) {
+  if (!route) return { padding: FIT_PADDING };
+  const size = map.getSize();
+  const legend = map.getContainer().parentElement?.querySelector('.map-legend');
+  const rect = legend?.open ? legend.getBoundingClientRect() : null;
+  return {
+    paddingTopLeft: [64, 64],
+    paddingBottomRight: [
+      Math.min(size.x * 0.28, Math.max(72, (rect?.width || 0) + 24)),
+      Math.min(size.y * 0.28, Math.max(72, (rect?.height || 0) + 24)),
+    ],
+  };
+}
+
+function visiblePoints(view, showListings, showTowns) {
+  return [
+    ...(showListings ? view.listings : []),
+    ...(showTowns ? view.towns : []),
+  ].map((place) => [place.lat, place.lon]);
+}
+
+function fitMap(map, route, view, showListings, showTowns) {
+  const texasZoom = map.getBoundsZoom(TEXAS_BOUNDS);
+  map.setMinZoom(Math.max(3, Math.floor((texasZoom - 0.75) * 4) / 4));
+  const bounds = route ? [
+    ...route.coordinates.map(([lon, lat]) => [lat, lon]),
+    ...visiblePoints(view, showListings, showTowns),
+  ] : TEXAS_BOUNDS;
+  map.fitBounds(bounds, {
+    ...fitPadding(map, route),
+    maxZoom: route ? 8 : undefined,
+    animate: !prefersReducedMotion(),
+  });
+}
+
+function markersOutsidePaddedView(map, route, view, showListings, showTowns) {
+  const size = map.getSize();
+  const padding = fitPadding(map, route);
+  const [left, top] = padding.paddingTopLeft;
+  const [right, bottom] = padding.paddingBottomRight;
+  return visiblePoints(view, showListings, showTowns).some((point) => {
+    const screen = map.latLngToContainerPoint(point);
+    return screen.x < left || screen.x > size.x - right || screen.y < top || screen.y > size.y - bottom;
+  });
+}
+
+function FitToRoute({ route, view, buffer, showListings, showTowns, resetCount, settledCount }) {
   const map = useMap();
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const previousRef = useRef({ routeId: route?.id, buffer });
   useEffect(() => {
-    const fit = () => {
-      const texasZoom = map.getBoundsZoom(TEXAS_BOUNDS);
-      map.setMinZoom(Math.max(3, Math.floor((texasZoom - 0.75) * 4) / 4));
-      const bounds = route ? route.coordinates.map(([lon, lat]) => [lat, lon]) : TEXAS_BOUNDS;
-      map.fitBounds(bounds, {
-        padding: FIT_PADDING,
-        maxZoom: route ? 8 : undefined,
-        animate: !prefersReducedMotion(),
-      });
-    };
-    fit();
+    const fit = () => fitMap(map, route, viewRef.current, showListings, showTowns);
+    let secondFrame;
+    const firstFrame = requestAnimationFrame(() => { secondFrame = requestAnimationFrame(fit); });
     map.on('resize', fit);
-    return () => map.off('resize', fit);
-  }, [map, route, resetCount]);
+    return () => { cancelAnimationFrame(firstFrame); cancelAnimationFrame(secondFrame); map.off('resize', fit); };
+  }, [map, route, resetCount, settledCount, showListings, showTowns]);
+  useEffect(() => {
+    const previous = previousRef.current;
+    previousRef.current = { routeId: route?.id, buffer };
+    if (!route || previous.routeId !== route.id || previous.buffer === buffer) return;
+    const frame = requestAnimationFrame(() => {
+      if (markersOutsidePaddedView(map, route, view, showListings, showTowns)) {
+        fitMap(map, route, view, showListings, showTowns);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [map, route, buffer, view, showListings, showTowns]);
   return null;
 }
 
@@ -68,7 +120,7 @@ function BaseMap() {
   );
 }
 
-export function TexasMap({ listings, towns, showListings, showTowns, route, view, highlightedIds, onHighlight }) {
+export function TexasMap({ listings, towns, showListings, showTowns, route, view, buffer, settledCount, highlightedIds, onHighlight }) {
   const [resetCount, setResetCount] = useState(0);
   const split = useMemo(() => splitByQuality(listings), [listings]);
   const cumulative = useMemo(() => (route ? cumulativeMiles(route.coordinates) : null), [route]);
@@ -99,7 +151,7 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
     >
       <AttributionControl prefix='State outlines: U.S. Census Bureau via us-atlas | Leaflet' />
       <BaseMap />
-      <FitToRoute route={route} resetCount={resetCount} />
+      <FitToRoute route={route} view={view} buffer={buffer} showListings={showListings} showTowns={showTowns} resetCount={resetCount} settledCount={settledCount} />
       <InvalidateOnContainerResize />
       {route && (
         <Polyline
