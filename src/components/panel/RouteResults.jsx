@@ -5,7 +5,12 @@ import { routeView } from '../../lib/routeMetrics.js';
 import { sensitivityFinding } from '../../lib/sensitivityFinding.js';
 
 const mi = (n) => `${Math.round(n)} miles`;
-const label = (p) => `${p.name} (${p.city}${p.location_quality === 'address match' ? '' : ', placed at town center'})`;
+const townSummary = (from, to) => {
+  const approximate = [from, to].filter((place) => place.location_quality !== 'address match');
+  const caveat = approximate.length === 2 ? ' (both placed at town centers)' :
+    approximate.length === 1 ? ` (${approximate[0].city} placed at a town center)` : '';
+  return `From ${from.city} to ${to.city}${caveat}.`;
+};
 
 export function RouteResults({ route, routes, view, buffer, onBuffer, highlightedIds, onHighlight, allListings, allTowns, onResultVisible }) {
   const { gap, listings, towns } = view;
@@ -66,7 +71,7 @@ export function RouteResults({ route, routes, view, buffer, onBuffer, highlighte
         ) : (
           <>
             <p className="big-number">{mi(gap.miles)}</p>
-            <p className="result-brackets">{label(gap.from)} to {label(gap.to)}</p>
+            <p className="result-brackets">{townSummary(gap.from, gap.to)}</p>
             <p>Distance along today&rsquo;s road between these two listed places, shown by the dotted orange line.</p>
             <RouteStrip route={route} view={view} highlightedIds={highlightedIds} onHighlight={onHighlight} />
             {approx && (

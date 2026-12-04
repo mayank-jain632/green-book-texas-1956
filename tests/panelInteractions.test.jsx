@@ -50,6 +50,8 @@ it('updates the result when a drive and distance are selected', async () => {
     input.closest('label').textContent.includes('Houston to Orange'));
   await act(async () => drive.click());
   expect(host.querySelector('.big-number').textContent).toBe('84 miles');
+  expect(host.querySelector('.result-brackets').textContent).toMatch(/^From Houston to Beaumont/);
+  expect(host.querySelector('.result-brackets').textContent).not.toContain('Hotel');
   expect(host.querySelector('.route-strip')).not.toBeNull();
   expect(host.querySelector('.era-key').textContent).toContain('1956 Green Book listings');
   expect(host.querySelector('.era-key').textContent).toContain('Later sundown town research');
