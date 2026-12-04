@@ -3,6 +3,7 @@ export function TownPopup({ town }) {
   return (
     <article className="popup">
       <p className="popup-era popup-era-research">Later research, not information a 1956 traveler had</p>
+      <p className="popup-summary">A Tougaloo database entry for {town.place}, labeled {town.status_label}.</p>
       <h3>{town.place}</h3>
       <p className="popup-meta">
         {town.place_type === 'county' ? 'County-level entry, shown at the approximate county center' : 'Shown at the approximate town center'}

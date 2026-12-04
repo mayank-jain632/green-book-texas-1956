@@ -2,9 +2,9 @@ const TOUGALOO = 'https://justice.tougaloo.edu/';
 const NYPL = 'https://digitalcollections.nypl.org/items/9d4e7020-83b9-0132-4aed-58d385a7b928';
 const REPO = 'https://github.com/mayank-jain632/green-book-texas-1956';
 
-export function AboutData() {
+export function AboutData({ open, onToggle }) {
   return (
-    <details className="control-block about">
+    <details id="about-data" className="control-block about" open={open} onToggle={onToggle}>
       <summary>About this data and its limits</summary>
       <ul className="plain-list">
         <li>

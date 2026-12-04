@@ -14,6 +14,7 @@ export default function App() {
   const [routeId, setRouteId] = useState('');
   const [buffer, setBuffer] = useState(DEFAULT_BUFFER_MILES);
   const [highlightedIds, setHighlightedIds] = useState([]);
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   const projected = useMemo(() => data ? {
     listings: withRouteFits(data.listings, data.routes),
@@ -52,6 +53,8 @@ export default function App() {
         onHighlight={setHighlightedIds}
         allListings={projected.listings}
         allTowns={projected.sundown}
+        aboutOpen={aboutOpen}
+        onAboutToggle={(event) => setAboutOpen(event.currentTarget.open)}
       />
       <main className="map-area">
         <TexasMap
@@ -64,11 +67,16 @@ export default function App() {
           highlightedIds={highlightedIds}
           onHighlight={setHighlightedIds}
         />
-        <p className="map-caption">
-          {route
-            ? 'Route lines follow today’s roads, not 1956’s.'
-            : 'Locations are approximate; see “About this data.”'}
-        </p>
+        <button
+          type="button"
+          className="map-caption"
+          onClick={() => {
+            setAboutOpen(true);
+            document.getElementById('about-data')?.scrollIntoView({ block: 'start' });
+          }}
+        >
+          Limits of this map
+        </button>
       </main>
     </div>
   );

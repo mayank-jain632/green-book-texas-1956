@@ -19,22 +19,22 @@ export function QualityNote({ listing }) {
 
 /** One Green Book listing, shown as printed in the Fall 1956 edition. */
 export function ListingPopup({ listing }) {
+  const association = /^Y\.[MW]\.C\.A\.$/.test(listing.name);
   return (
     <article className="popup">
       <p className="popup-era popup-era-1956">1956 information, as printed</p>
+      <p className="popup-summary">A Fall 1956 Green Book listing in {listing.city}.</p>
       <h3>{listing.name}</h3>
-      <p className="popup-meta">
-        {listing.category}, {listing.city}
-      </p>
-      <p>
-        <span className="popup-label">Address as printed:</span>{' '}
-        {listing.address_raw || 'no address printed'}
-      </p>
+      <dl className="popup-facts">
+        <dt>Category</dt><dd>{listing.category}</dd>
+        <dt>Address as printed</dt><dd>{listing.address_raw || 'no address printed'}</dd>
+        <dt>Map location</dt><dd>{listing.location_quality}</dd>
+      </dl>
+      {association && <p className="popup-note">The listing names an association, but this entry does not establish that it offered lodging. Its category remains "other."</p>}
       <QualityNote listing={listing} />
       <p className="popup-source">
-        Source: <a href={NYPL_BOOK}>The Negro Travelers&rsquo; Green Book, Fall 1956</a> (NYPL), page image{' '}
-        <a href={pageImage(listing.source_page_image_id)}>{listing.source_page_image_id}</a>. Being listed was
-        not a guarantee of protection or welcome.
+        Source: <a href={pageImage(listing.source_page_image_id)}>NYPL page image {listing.source_page_image_id}</a>
+        {' '}from <a href={NYPL_BOOK}>The Negro Travelers&rsquo; Green Book, Fall 1956</a>.
       </p>
     </article>
   );

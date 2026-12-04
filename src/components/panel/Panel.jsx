@@ -3,7 +3,7 @@ import { RouteControls } from './RouteControls.jsx';
 import { RouteResults } from './RouteResults.jsx';
 import { ViewControls } from './ViewControls.jsx';
 
-export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute, buffer, onBuffer, highlightedIds, onHighlight, allListings, allTowns }) {
+export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute, buffer, onBuffer, highlightedIds, onHighlight, allListings, allTowns, aboutOpen, onAboutToggle }) {
   return (
     <aside className="panel" aria-label="Controls and results">
       <header>
@@ -30,7 +30,7 @@ export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute,
         <p className="muted distance-prompt">Pick a drive to see how distance changes the result.</p>
       )}
       <ViewControls layers={layers} onLayers={onLayers} />
-      <AboutData />
+      <AboutData open={aboutOpen} onToggle={onAboutToggle} />
       <footer className="panel-footer">
         Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.
         Tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>.
