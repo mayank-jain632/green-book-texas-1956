@@ -27,7 +27,7 @@ What each source is and what it contributed to this project. Links verified on 2
 - **OSRM public demo server**, route geometry; one request per route: https://router.project-osrm.org/ . Geometry follows today's roads.
 - **OpenStreetMap** map data, © OpenStreetMap contributors: https://www.openstreetmap.org/copyright
 - **OpenStreetMap France** `osmfr` raster tiles and usage policy: https://www.openstreetmap.fr/usage/
-- **U.S. Census Bureau cartographic state boundaries**, simplified in `us-atlas` from the 2017 edition: https://github.com/topojson/us-atlas . Used only for the modern, sparse state overview.
+- **U.S. Census Bureau cartographic state boundaries**, simplified in `us-atlas` from the 2017 edition: https://github.com/topojson/us-atlas . Used for the modern state outline overlay.
 
 ## What each layer can and cannot support
 - Green Book listings show that a business was listed in the Fall 1956 Texas section. They do not show how a business treated any traveler.

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import L from 'leaflet';
-import { AttributionControl, GeoJSON, MapContainer, Marker, Polyline, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import { AttributionControl, GeoJSON, MapContainer, Polyline, TileLayer, useMap } from 'react-leaflet';
 import { ListingMarkers, TownMarkers } from './MapLayers.jsx';
 import { cumulativeMiles, sliceRoute } from '../../lib/routeMetrics.js';
 import { splitByQuality } from '../../lib/groupListings.js';
@@ -10,9 +9,6 @@ import stateOverview from '../../../public/data/state_overview.json';
 const TEXAS_BOUNDS = [[25.82, -106.66], [36.51, -93.49]];
 const PAN_BOUNDS = [[24.8, -107.9], [37.5, -92.2]];
 const FIT_PADDING = [32, 32];
-const DETAIL_ZOOM = 7.5;
-const OVERVIEW_CITIES = ['Amarillo', 'El Paso', 'Dallas', 'San Antonio', 'Austin', 'Houston'];
-const cityLabelIcon = (name) => L.divIcon({ className: 'overview-city-label', html: name, iconSize: [0, 0] });
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -48,43 +44,26 @@ function InvalidateOnContainerResize() {
   return null;
 }
 
-function BaseMap({ listings }) {
-  const map = useMap();
-  const [zoom, setZoom] = useState(() => map.getZoom());
-  useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
-  const overview = zoom < DETAIL_ZOOM;
-  const cities = useMemo(() => OVERVIEW_CITIES.map((name) => {
-    const places = listings.filter((place) => place.city === name);
-    const center = places.find((place) => place.location_quality === 'approximate (city)') || places[0];
-    return center ? { name, lat: center.lat, lon: center.lon } : null;
-  }).filter(Boolean), [listings]);
+function BaseMap() {
   return (
     <>
-      {zoom >= DETAIL_ZOOM && <TileLayer
+      <TileLayer
         url="https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png"
         subdomains="abc"
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>'
         maxZoom={18}
         updateWhenZooming={false}
-      />}
+      />
       <GeoJSON
         data={stateOverview}
         style={(state) => ({
           color: state.properties.name === 'Texas' ? '#635f52' : '#b9b3a4',
           weight: state.properties.name === 'Texas' ? 2.5 : 1.25,
-          fillColor: state.properties.name === 'Texas' ? '#e7e8df' : '#f2efe6',
-          fillOpacity: overview ? 1 : 0,
+          fillOpacity: 0,
           interactive: false,
         })}
         interactive={false}
       />
-      {overview && cities.map((city) => <Marker
-        key={city.name}
-        position={[city.lat, city.lon]}
-        icon={cityLabelIcon(city.name)}
-        interactive={false}
-        keyboard={false}
-      />)}
     </>
   );
 }
@@ -119,7 +98,7 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
       aria-label="Map of Texas showing 1956 Green Book listings and sundown town database entries"
     >
       <AttributionControl prefix='State outlines: U.S. Census Bureau via us-atlas | Leaflet' />
-      <BaseMap listings={listings} />
+      <BaseMap />
       <FitToRoute route={route} resetCount={resetCount} />
       <InvalidateOnContainerResize />
       {route && (

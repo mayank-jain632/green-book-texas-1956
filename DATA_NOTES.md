@@ -48,7 +48,7 @@ Decisions:
 ## State overview
 
 - `public/data/state_overview.json` contains simplified outlines for Texas, New Mexico, Oklahoma, Arkansas and Louisiana. `npm run build:overview` extracts them from the `us-atlas` 10m topology, which derives from the Census Bureau's 2017 cartographic state boundaries.
-- The six overview city labels use coordinates from the geocoded Green Book listings. They are orientation labels, not a complete list of Texas cities.
+- Town and road labels come from contemporary OpenStreetMap France tiles. Their presence on the map is not evidence about a 1956 business or town.
 - These are modern cartographic shapes and locations. The 1956 listings and later sundown research remain separate data layers.
 
 ## Routes

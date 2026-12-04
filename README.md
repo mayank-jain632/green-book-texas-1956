@@ -51,7 +51,7 @@ A listing counts when its mapped location is within the stated distance of today
 ## Limitations
 
 - **Routes use today's road network**, from the OSRM demo server, not 1956's. Interstates did not exist as they do now.
-- **The state overview is modern geography.** Its simplified borders come from Census Bureau cartographic boundaries, via `us-atlas`. Only six Texas city labels are shown until the map is zoomed in. Street tiles appear at closer zooms.
+- **The state outlines are modern geography.** Their simplified borders come from Census Bureau cartographic boundaries, via `us-atlas`. Town and road labels come from the contemporary OpenStreetMap France basemap.
 - **The Green Book listed businesses, not towns.** Being listed was not a guarantee of protection or welcome.
 - **One edition, one state.** Fall 1956, Texas only, lodging and restaurants only. The Texas section lists no gas stations or other services, so the gap measure applies to lodging and food.
 - **The sundown database is crowdsourced and incomplete.** A town missing from it is not evidence it was welcoming. This sample is 19 of about 107 Texas entries.
@@ -100,7 +100,7 @@ cd /tmp/nypl-greenbooks && git sparse-checkout set 1956 geojson
 
 - **The Negro Travelers' Green Book: Fall 1956.** NYPL Digital Collections, Schomburg Center for Research in Black Culture. Item: https://digitalcollections.nypl.org/items/9d4e7020-83b9-0132-4aed-58d385a7b928. Text data: https://github.com/NYPL-publicdomain/greenbooks (public domain, CC0).
 - **Tougaloo College Sundown Towns Database** and **James W. Loewen's research**: https://justice.tougaloo.edu/. The site's content is copyrighted by James W. Loewen and heirs and is maintained with Tougaloo College. This repository does not copy entry text: it records the entries' short labels, my own paraphrased one-line summaries, and a link to every entry. To ask the maintainers about use, correction, or additions, use https://justice.tougaloo.edu/contact/. The database invites contributions about towns it does not yet list.
-- **Map data** © OpenStreetMap contributors. Detailed street tiles are from OpenStreetMap France's `osmfr` service. Its [usage policy](https://www.openstreetmap.fr/usage/) permits public, nonprofit sites with moderate traffic and requires visible map attribution. The sparse state overview uses [Census Bureau cartographic boundaries via `us-atlas`](https://github.com/topojson/us-atlas). CARTO's Positron service now requires an API key, so this class project uses the OpenStreetMap France layer for closer views instead.
+- **Map data** © OpenStreetMap contributors. Street tiles are from OpenStreetMap France's `osmfr` service. Its [usage policy](https://www.openstreetmap.fr/usage/) permits public, nonprofit sites with moderate traffic and requires visible map attribution. The state outline overlay uses [Census Bureau cartographic boundaries via `us-atlas`](https://github.com/topojson/us-atlas). CARTO's Positron service now requires an API key, so this class project uses the OpenStreetMap France layer.
 - **US Census Geocoder** (address matching). **Nominatim** (town centers). **OSRM** (route geometry).
 - Fonts: Source Serif 4 and IBM Plex Sans (SIL Open Font License), self-hosted via Fontsource.
 
