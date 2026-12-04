@@ -1,10 +1,14 @@
 .layout {
   display: grid;
-  grid-template-columns: minmax(18rem, var(--panel-width)) 1fr;
+  grid-template-columns: minmax(18rem, var(--panel-width)) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   height: 100dvh;
+  min-height: 0;
 }
 
 .panel {
+  min-height: 0;
+  min-width: 0;
   overflow-y: auto;
   padding: var(--space-4);
   background: var(--c-paper);
@@ -84,8 +88,7 @@ summary { cursor: pointer; font: 600 var(--text-sm) var(--font-ui); padding: var
 @media (max-width: 52rem) {
   .layout {
     grid-template-columns: 1fr;
-    grid-template-rows: 55dvh 1fr;
-    height: 100dvh;
+    grid-template-rows: minmax(0, 55dvh) minmax(0, 1fr);
   }
   .map-area { order: -1; }
   .panel { border-right: 0; border-top: 3px double var(--c-ink); padding: var(--space-3) 1rem; }

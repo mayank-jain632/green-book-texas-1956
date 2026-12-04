@@ -1,5 +1,5 @@
-.map-area { position: relative; min-height: 0; }
-.texas-map { height: 100%; width: 100%; background: var(--c-paper-deep); font-family: var(--font-ui); }
+.map-area { position: relative; min-height: 0; min-width: 0; }
+.texas-map { height: 100%; width: 100%; min-height: 0; background: var(--c-paper-deep); font-family: var(--font-ui); }
 
 /* Mute the OpenStreetMap tiles so markers and routes read first. */
 .texas-map .leaflet-tile-pane { filter: grayscale(0.55) sepia(0.2) contrast(0.95); }

@@ -84,3 +84,37 @@ for (const width of BREAKPOINTS) {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test('map and panel fill the viewport after resizing across desktop, tablet and phone', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openApp(page);
+
+  for (const [width, height] of [
+    [1440, 900],
+    [768, 1024],
+    [1024, 768],
+    [390, 844],
+    [844, 390],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(async () => page.locator('.layout').evaluate((el) => el.getBoundingClientRect().height))
+      .toBeGreaterThan(height - 2);
+    const bounds = await page.evaluate(() => {
+      const rect = (selector) => {
+        const { x, y, width, height } = document.querySelector(selector).getBoundingClientRect();
+        return { x, y, width, height };
+      };
+      const layout = rect('.layout');
+      const panel = rect('.panel');
+      const area = rect('.map-area');
+      const map = rect('.texas-map');
+      return { layout, panel, area, map };
+    });
+    expect(bounds.layout.height).toBeLessThanOrEqual(height + 2);
+    expect(bounds.layout.y + bounds.layout.height).toBeGreaterThanOrEqual(height - 2);
+    expect(bounds.panel.height + bounds.area.height).toBeGreaterThanOrEqual(height - 2);
+    expect(bounds.map.height).toBeGreaterThanOrEqual(bounds.area.height - 2);
+    expect(bounds.map.height).toBeGreaterThan(height * 0.4);
+  }
+});

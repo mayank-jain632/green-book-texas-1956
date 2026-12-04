@@ -22,6 +22,18 @@ function FitToRoute({ route }) {
   return null;
 }
 
+function InvalidateOnContainerResize() {
+  const map = useMap();
+  useEffect(() => {
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize({ pan: false, animate: false });
+    });
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
+}
+
 export function TexasMap({ listings, towns, showListings, showTowns, route, view }) {
   const split = useMemo(() => splitByQuality(listings), [listings]);
   const cumulative = useMemo(() => (route ? cumulativeMiles(route.coordinates) : null), [route]);
@@ -51,6 +63,7 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
         maxZoom={18}
       />
       <FitToRoute route={route} />
+      <InvalidateOnContainerResize />
       {route && (
         <Polyline
           positions={route.coordinates.map(([lon, lat]) => [lat, lon])}
