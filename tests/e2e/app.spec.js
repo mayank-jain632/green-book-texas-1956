@@ -106,6 +106,24 @@ for (const width of BREAKPOINTS) {
   });
 }
 
+for (const width of [390, 768]) {
+  test(`drive controls and content note fit at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const note = page.getByRole('dialog', { name: 'Content note' });
+    const noteBox = await note.boundingBox();
+    expect(noteBox.x).toBeGreaterThanOrEqual(0);
+    expect(noteBox.x + noteBox.width).toBeLessThanOrEqual(width);
+    await note.getByRole('button', { name: 'Continue to the map' }).click();
+    await expect(page.locator('.map-area')).toBeVisible();
+    await page.getByLabel(/Houston to Orange/).check();
+    await expect(page.locator('.result-card .big-number')).toHaveText('84 miles');
+    await expect(page.locator('.route-strip')).toBeVisible();
+    await expect(page.getByText('How far off the road would a traveler go for a listing?')).toBeVisible();
+    if (width === 390) await expect(page.locator('.map-legend')).not.toHaveAttribute('open', '');
+  });
+}
+
 test('map and panel fill the viewport after resizing across desktop, tablet and phone', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openApp(page);

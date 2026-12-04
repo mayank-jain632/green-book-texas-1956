@@ -61,7 +61,7 @@ legend { font: 600 var(--text-sm) var(--font-ui); padding: 0; margin-bottom: var
 .fine-tune { margin-bottom: var(--space-3); font: 400 var(--text-sm) var(--font-ui); }
 .fine-tune label { display: block; margin: var(--space-2) 0; }
 .fine-tune input { width: 100%; accent-color: var(--c-green); }
-.sensitivity { margin-top: var(--space-4); border-top: 1px solid var(--c-rule); padding-top: var(--space-2); font: 400 0.78rem var(--font-ui); }
+.sensitivity { margin-top: var(--space-4); border-top: 1px solid var(--c-rule); padding-top: var(--space-2); overflow-x: auto; font: 400 0.78rem var(--font-ui); }
 .sensitivity-finding { font-weight: 600; color: var(--c-ink); }
 .sensitivity table { width: 100%; border-collapse: collapse; }
 .sensitivity th, .sensitivity td { padding: var(--space-1); border-bottom: 1px solid var(--c-rule); text-align: right; }
@@ -153,4 +153,8 @@ summary { cursor: pointer; font: 600 var(--text-sm) var(--font-ui); padding: var
   }
   .map-area { order: -1; }
   .panel { border-right: 0; border-top: 3px double var(--c-ink); padding: var(--space-3) 1rem; }
+}
+@media (max-width: 40rem) {
+  .content-note { padding: var(--space-4); }
+  .route-strip-track { margin: 0 0.8rem; }
 }

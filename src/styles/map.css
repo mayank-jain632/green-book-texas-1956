@@ -37,6 +37,9 @@
 @media (max-width: 52rem) {
   .map-legend { max-height: 38dvh; right: var(--space-2); }
 }
+@media (max-width: 40rem) {
+  .map-legend { max-height: min(30dvh, 14rem); }
+}
 
 /* Keep road and town names legible while markers retain their white outlines. */
 .texas-map .leaflet-tile-pane { opacity: 0.88; }

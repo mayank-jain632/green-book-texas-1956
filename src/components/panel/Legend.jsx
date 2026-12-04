@@ -4,7 +4,11 @@ import { listingIcon, cityGroupIcon, townIcon } from '../map/markerIcons.js';
 const iconHtml = (icon) => ({ __html: icon.options.html });
 const STORAGE_KEY = 'map-legend-open';
 const initiallyOpen = () => {
-  try { return localStorage.getItem(STORAGE_KEY) !== '0'; } catch { return true; }
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved !== null) return saved === '1';
+  } catch { /* use the screen-size default */ }
+  return !window.matchMedia?.('(max-width: 40rem)').matches;
 };
 
 const ITEMS = [
