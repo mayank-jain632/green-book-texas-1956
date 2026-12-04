@@ -24,12 +24,16 @@ export function AboutData({ open, onToggle, onContentNote }) {
           entries describe other decades, so an entry may not describe 1956.
         </li>
         <li>
-          <strong>Errors.</strong> The listings were read from scanned pages, and some OCR errors were
-          corrected by hand. Locations come from today&rsquo;s street grid, so many 1956 addresses could
-          only be placed at a town center. These are marked on the map.
+          <strong>Errors and locations.</strong> The Green Book text came from OCR of scanned pages, and some
+          OCR errors were corrected by hand. Errors may remain. Address matches use today&rsquo;s streets.
+          Many locations are approximate, placed at a town center, and marked that way on the map.
         </li>
         <li>
           <strong>Routes.</strong> Route lines use today&rsquo;s road network, not 1956&rsquo;s.
+        </li>
+        <li>
+          <strong>Nearby distance.</strong> How far off a route counts as nearby is a judgment call. The
+          sensitivity table shows how the longest gap changes at 5, 10, and 25 miles.
         </li>
         <li>
           <strong>Map borders.</strong> The simplified state outlines are modern Census Bureau cartographic boundaries.
