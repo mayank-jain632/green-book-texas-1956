@@ -51,6 +51,9 @@ it('updates the result when a drive and distance are selected', async () => {
   await act(async () => drive.click());
   expect(host.querySelector('.big-number').textContent).toBe('84 miles');
   expect(host.querySelector('.route-strip')).not.toBeNull();
+  expect(host.querySelector('.era-key').textContent).toContain('1956 Green Book listings');
+  expect(host.querySelector('.era-key').textContent).toContain('Later sundown town research');
+  expect(host.querySelectorAll('.strip-group').length).toBeGreaterThan(0);
   const preset = [...host.querySelectorAll('input[name="buffer-preset"]')].find((input) =>
     input.closest('label').textContent.includes('25 miles'));
   await act(async () => preset.click());

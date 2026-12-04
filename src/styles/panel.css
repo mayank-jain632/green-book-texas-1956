@@ -72,6 +72,11 @@ legend { font: 600 var(--text-sm) var(--font-ui); padding: 0; margin-bottom: var
 .export-view p { margin: var(--space-1) 0 0; font: 400 0.78rem var(--font-ui); color: var(--c-ink-soft); }
 .route-strip { margin: var(--space-3) 0; font-family: var(--font-ui); font-size: var(--text-sm); }
 .route-strip figcaption { font-weight: 600; margin-bottom: var(--space-2); }
+.era-key { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-bottom: var(--space-2); font: 600 0.72rem/1.25 var(--font-ui); }
+.era-key span { display: inline-flex; align-items: center; gap: var(--space-1); }
+.era-key i { display: inline-block; flex: none; width: 0.75rem; height: 0.75rem; }
+.era-key-listing { background: var(--c-green); border: 2px solid white; box-shadow: 0 0 0 1px var(--c-green); border-radius: 50%; }
+.era-key-town { background: var(--c-brick); border: 2px solid white; box-shadow: 0 0 0 1px var(--c-brick); transform: rotate(45deg); }
 .route-strip-track { position: relative; height: 4.1rem; margin: 0 0.5rem; }
 .route-strip-line { position: absolute; top: 2rem; left: 0; right: 0; height: 4px; background: var(--c-ink-soft); }
 .route-strip-gap { position: absolute; top: 1.5rem; height: 1rem; background: #e7a15e; border: 1px solid var(--c-gap); }
@@ -79,7 +84,11 @@ legend { font: 600 var(--text-sm) var(--font-ui); padding: 0; margin-bottom: var
 .strip-stop { position: absolute; z-index: 1; top: 1.55rem; transform: translateX(-50%); padding: 0; cursor: pointer; }
 .strip-listing { width: 6px; height: 1.05rem; background: var(--c-green); border: 1px solid white; box-shadow: 0 0 0 1px var(--c-green); }
 .strip-listing:hover { background: var(--c-green); }
+.strip-listing.strip-group { width: 1.1rem; height: 1.1rem; top: 1.47rem; border-radius: 50%; color: white; font: 600 0.7rem var(--font-ui); }
 .strip-town { top: 2.85rem; width: 0.9rem; height: 0.9rem; transform: translateX(-50%) rotate(45deg); border: 2px solid var(--c-brick); }
+.strip-town.strip-group { width: 1.1rem; height: 1.1rem; color: white; font: 600 0.65rem var(--font-ui); }
+.strip-town.strip-group span { display: inline-block; transform: rotate(-45deg); }
+.strip-town.probable.strip-group, .strip-town.possible.strip-group { color: var(--c-ink); }
 .strip-town.surely { background: var(--c-brick); }
 .strip-town.probable { background: linear-gradient(90deg, var(--c-brick) 50%, white 50%); }
 .strip-town.possible { background: white; }

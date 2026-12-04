@@ -32,6 +32,9 @@ export function AboutData({ open, onToggle }) {
           <strong>Routes.</strong> Route lines use today&rsquo;s road network, not 1956&rsquo;s.
         </li>
         <li>
+          <strong>Map borders.</strong> The simplified state outlines are modern Census Bureau cartographic boundaries.
+        </li>
+        <li>
           <strong>What this is not.</strong> This map does not rate routes or places. For Black travelers in
           the 1950s, knowing where to stop was a patchwork of incomplete and often word-of-mouth information,
           and a tool cannot rebuild that.
@@ -39,7 +42,8 @@ export function AboutData({ open, onToggle }) {
       </ul>
       <p className="muted">
         Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.
-        Tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>.
+        Tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>. State outlines by{' '}
+        <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html">U.S. Census Bureau</a>.
         Geocoding: US Census Geocoder and Nominatim. Routes: OSRM. Code and data notes:{' '}
         <a href={REPO}>GitHub</a>.
       </p>

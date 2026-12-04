@@ -1,5 +1,16 @@
 .map-area { position: relative; min-height: 0; min-width: 0; }
 .texas-map { height: 100%; width: 100%; min-height: 0; background: var(--c-paper-deep); font-family: var(--font-ui); }
+.overview-city-label {
+  width: max-content !important;
+  height: auto !important;
+  margin: -0.45rem 0 0 1.25rem !important;
+  border: 0;
+  background: transparent;
+  color: #4a443b;
+  font: 600 0.76rem/1.1 var(--font-ui);
+  white-space: nowrap;
+  pointer-events: none;
+}
 .reset-view {
   position: absolute;
   top: var(--space-3);

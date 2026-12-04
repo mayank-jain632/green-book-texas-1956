@@ -49,7 +49,8 @@ export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute,
       <AboutData open={aboutOpen} onToggle={onAboutToggle} />
       <footer className="panel-footer">
         Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.
-        Tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>.
+        Tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>. State outlines by{' '}
+        <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html">U.S. Census Bureau</a>.
       </footer>
     </aside>
   );

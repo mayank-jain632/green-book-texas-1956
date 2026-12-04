@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
+    "build:overview": "node scripts/build_state_overview.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "validate": "python3 scripts/validate_data.py"
   },
@@ -23,6 +24,8 @@
     "@playwright/test": "^1.65.1",
     "@vitejs/plugin-react": "4.7.0",
     "jsdom": "^31.0.1",
+    "topojson-client": "^3.1.0",
+    "us-atlas": "^3.0.1",
     "vite": "5.4.21",
     "vitest": "^2.1.9"
   }

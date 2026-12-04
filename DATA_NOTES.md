@@ -45,6 +45,12 @@ Decisions:
 - A first fetch with an incomplete URL returned Comanche County, Kansas. All fetches now use exact `-tx` URLs and assert the page is a Texas entry.
 - Quoted recollections in several entries contain slurs and historical terms. None appear in the repo or UI.
 
+## State overview
+
+- `public/data/state_overview.json` contains simplified outlines for Texas, New Mexico, Oklahoma, Arkansas and Louisiana. `npm run build:overview` extracts them from the `us-atlas` 10m topology, which derives from the Census Bureau's 2017 cartographic state boundaries.
+- The six overview city labels use coordinates from the geocoded Green Book listings. They are orientation labels, not a complete list of Texas cities.
+- These are modern cartographic shapes and locations. The 1956 listings and later sundown research remain separate data layers.
+
 ## Routes
 
 - El Paso to Dallas, Houston to Dallas, Houston to Orange. The third replaces the default San Antonio to Houston, which has no sundown entries within 10 miles and only two Green Book towns. Chosen with the project owner after reviewing the data.
