@@ -94,7 +94,7 @@ cd /tmp/nypl-greenbooks && git sparse-checkout set 1956 geojson
 
 - **The Negro Travelers' Green Book: Fall 1956.** NYPL Digital Collections, Schomburg Center for Research in Black Culture. Item: https://digitalcollections.nypl.org/items/9d4e7020-83b9-0132-4aed-58d385a7b928. Text data: https://github.com/NYPL-publicdomain/greenbooks (public domain, CC0).
 - **Tougaloo College Sundown Towns Database** and **James W. Loewen's research**: https://justice.tougaloo.edu/. The site's content is copyrighted by James W. Loewen and heirs and is maintained with Tougaloo College. This repository does not copy entry text: it records the entries' short labels, my own paraphrased one-line summaries, and a link to every entry. To ask the maintainers about use, correction, or additions, use https://justice.tougaloo.edu/contact/. The database invites contributions about towns it does not yet list.
-- **Map data** © OpenStreetMap contributors. Tiles from tile.openstreetmap.org.
+- **Map data** © OpenStreetMap contributors. Muted tiles are from OpenStreetMap France's `osmfr` service. Its [usage policy](https://www.openstreetmap.fr/usage/) permits public, nonprofit sites with moderate traffic and requires visible map attribution. CARTO's Positron service now requires an API key, so this class project uses the OpenStreetMap France layer instead.
 - **US Census Geocoder** (address matching). **Nominatim** (town centers). **OSRM** (route geometry).
 - Fonts: Source Serif 4 and IBM Plex Sans (SIL Open Font License), self-hosted via Fontsource.
 

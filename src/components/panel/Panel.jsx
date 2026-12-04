@@ -31,6 +31,10 @@ export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute,
       )}
       <ViewControls layers={layers} onLayers={onLayers} />
       <AboutData />
+      <footer className="panel-footer">
+        Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.
+        Tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>.
+      </footer>
     </aside>
   );
 }

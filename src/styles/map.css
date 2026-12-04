@@ -35,8 +35,8 @@
   .map-legend { max-height: 32dvh; right: var(--space-2); }
 }
 
-/* Mute the OpenStreetMap tiles so markers and routes read first. */
-.texas-map .leaflet-tile-pane { filter: grayscale(0.55) sepia(0.2) contrast(0.95); }
+/* Keep the street context quiet so markers and routes read first. */
+.texas-map .leaflet-tile-pane { filter: grayscale(0.92) sepia(0.12) brightness(1.08) contrast(0.86); }
 
 .map-caption {
   position: absolute;

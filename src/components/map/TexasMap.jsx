@@ -72,8 +72,9 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
       aria-label="Map of Texas showing 1956 Green Book listings and sundown town database entries"
     >
       <TileLayer
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        url="https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png"
+        subdomains="abc"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>'
         maxZoom={18}
       />
       <FitToRoute route={route} resetCount={resetCount} />

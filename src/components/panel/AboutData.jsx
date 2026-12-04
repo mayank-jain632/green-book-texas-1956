@@ -38,7 +38,8 @@ export function AboutData() {
         </li>
       </ul>
       <p className="muted">
-        Map tiles &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.
+        Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.
+        Tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>.
         Geocoding: US Census Geocoder and Nominatim. Routes: OSRM. Code and data notes:{' '}
         <a href={REPO}>GitHub</a>.
       </p>

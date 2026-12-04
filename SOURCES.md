@@ -25,7 +25,8 @@ What each source is and what it contributed to this project. Links verified on 2
 - **US Census Geocoder** (Public_AR_Current benchmark), no key: https://geocoding.geo.census.gov/geocoder/ . Matches reflect today's street grid.
 - **Nominatim** (OpenStreetMap), town centers; 1 request per second with a descriptive User-Agent: https://nominatim.org/
 - **OSRM public demo server**, route geometry; one request per route: https://router.project-osrm.org/ . Geometry follows today's roads.
-- **OpenStreetMap** tiles and data, © OpenStreetMap contributors: https://www.openstreetmap.org/copyright
+- **OpenStreetMap** map data, © OpenStreetMap contributors: https://www.openstreetmap.org/copyright
+- **OpenStreetMap France** `osmfr` raster tiles and usage policy: https://www.openstreetmap.fr/usage/
 
 ## What each layer can and cannot support
 - Green Book listings show that a business was listed in the Fall 1956 Texas section. They do not show how a business treated any traveler.
