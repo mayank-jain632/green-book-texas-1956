@@ -143,6 +143,16 @@ function BaseMap() {
   );
 }
 
+function CaptureMapBridge() {
+  const map = useMap();
+  useEffect(() => {
+    const container = map.getContainer();
+    container.travelMap = map;
+    return () => { delete container.travelMap; };
+  }, [map]);
+  return null;
+}
+
 export function TexasMap({ listings, towns, showListings, showTowns, route, view, buffer, settledCount, highlightedIds, onHighlight }) {
   const [resetCount, setResetCount] = useState(0);
   const split = useMemo(() => splitByQuality(listings), [listings]);
@@ -174,6 +184,7 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
     >
       <AttributionControl prefix='State outlines: U.S. Census Bureau via us-atlas | Leaflet' />
       <BaseMap />
+      <CaptureMapBridge />
       <FitToRoute route={route} view={view} buffer={buffer} showListings={showListings} showTowns={showTowns} resetCount={resetCount} settledCount={settledCount} />
       {route && (
         <Polyline

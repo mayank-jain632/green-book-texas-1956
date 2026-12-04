@@ -17,6 +17,23 @@ function wrapText(ctx, text, maxWidth) {
   return lines;
 }
 
+function closeMapOverlays() {
+  const map = document.querySelector('.texas-map')?.travelMap;
+  if (!map) return () => {};
+  const open = [];
+  map.eachLayer((layer) => {
+    if (layer.isPopupOpen?.()) {
+      open.push([layer, 'Popup']);
+      layer.closePopup();
+    }
+    if (layer.isTooltipOpen?.()) {
+      open.push([layer, 'Tooltip']);
+      layer.closeTooltip();
+    }
+  });
+  return () => open.forEach(([layer, kind]) => layer[`open${kind}`]?.());
+}
+
 export async function saveViewImage() {
   const map = document.querySelector('.map-area');
   const result = document.querySelector('.result-card');
@@ -24,8 +41,22 @@ export async function saveViewImage() {
 
   const { toCanvas } = await import('html-to-image');
   const options = { pixelRatio: 2, backgroundColor: PAPER, cacheBust: false };
-  const mapImage = await toCanvas(map, options);
-  const resultImage = result ? await toCanvas(result, options) : null;
+  const restoreOverlays = closeMapOverlays();
+  let mapImage;
+  let resultImage;
+  try {
+    mapImage = await toCanvas(map, options);
+    if (result) {
+      const resultHeight = Math.ceil(Math.max(result.getBoundingClientRect().height, result.scrollHeight + 2));
+      resultImage = await toCanvas(result, {
+        ...options,
+        height: resultHeight,
+        style: { height: `${resultHeight}px`, maxHeight: 'none', overflow: 'visible' },
+      });
+    }
+  } finally {
+    restoreOverlays();
+  }
   const padding = 40;
   const gutter = 24;
   const width = mapImage.width + (resultImage ? resultImage.width + gutter : 0) + padding * 2;
