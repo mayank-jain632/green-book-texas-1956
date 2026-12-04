@@ -1,9 +1,21 @@
+import { useState } from 'react';
 import { AboutData } from './AboutData.jsx';
 import { RouteControls } from './RouteControls.jsx';
 import { RouteResults } from './RouteResults.jsx';
 import { ViewControls } from './ViewControls.jsx';
+import { saveViewImage } from '../../lib/saveView.js';
 
 export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute, buffer, onBuffer, highlightedIds, onHighlight, allListings, allTowns, aboutOpen, onAboutToggle }) {
+  const [exportStatus, setExportStatus] = useState('');
+  const exportImage = async () => {
+    setExportStatus('Creating image...');
+    try {
+      await saveViewImage();
+      setExportStatus('Image saved.');
+    } catch (error) {
+      setExportStatus(`Image could not be saved: ${error.message}`);
+    }
+  };
   return (
     <aside className="panel" aria-label="Controls and results">
       <header>
@@ -30,6 +42,10 @@ export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute,
         <p className="muted distance-prompt">Pick a drive to see how distance changes the result.</p>
       )}
       <ViewControls layers={layers} onLayers={onLayers} />
+      <div className="export-view control-block">
+        <button type="button" onClick={exportImage}>Save this view as an image</button>
+        <p role="status">{exportStatus}</p>
+      </div>
       <AboutData open={aboutOpen} onToggle={onAboutToggle} />
       <footer className="panel-footer">
         Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.

@@ -1,20 +1,36 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ContentNote } from './components/ContentNote.jsx';
 import { TexasMap } from './components/map/TexasMap.jsx';
 import { Panel } from './components/panel/Panel.jsx';
 import { useDataset } from './hooks/useDataset.js';
 import { routeView, withRouteFits } from './lib/routeMetrics.js';
+import { formatShareState, parseShareState } from './lib/shareState.js';
 
-const DEFAULT_BUFFER_MILES = 10;
 const EMPTY_VIEW = { listings: [], towns: [], gap: { miles: null, from: null, to: null } };
 
 export default function App() {
   const { status, data, error } = useDataset();
-  const [layers, setLayers] = useState({ listings: true, towns: true });
-  const [routeId, setRouteId] = useState('');
-  const [buffer, setBuffer] = useState(DEFAULT_BUFFER_MILES);
+  const [initial] = useState(() => parseShareState(window.location.hash));
+  const [layers, setLayers] = useState(initial.layers);
+  const [routeId, setRouteId] = useState(initial.routeId);
+  const [buffer, setBuffer] = useState(initial.buffer);
   const [highlightedIds, setHighlightedIds] = useState([]);
   const [aboutOpen, setAboutOpen] = useState(false);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = parseShareState(window.location.hash);
+      setRouteId(next.routeId);
+      setBuffer(next.buffer);
+      setLayers(next.layers);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+  useEffect(() => {
+    const hash = formatShareState({ routeId, buffer, layers });
+    if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
+  }, [routeId, buffer, layers]);
 
   const projected = useMemo(() => data ? {
     listings: withRouteFits(data.listings, data.routes),

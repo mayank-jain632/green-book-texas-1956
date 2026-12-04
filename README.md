@@ -60,6 +60,10 @@ A listing counts when its mapped location is within the stated distance of today
 
 See `DATA_NOTES.md` for counts, corrections and exclusions.
 
+## Sharing a view
+
+The URL hash records the selected drive, distance from the road, and layer choice. Copy the page URL to share those settings. The "Save this view as an image" button downloads a PNG of the current map and, when a drive is selected, its result card. The PNG includes map attribution and a short limits note.
+
 ## Run it
 
 ```bash
