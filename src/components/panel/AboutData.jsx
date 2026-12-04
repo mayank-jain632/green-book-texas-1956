@@ -2,7 +2,7 @@ const TOUGALOO = 'https://justice.tougaloo.edu/';
 const NYPL = 'https://digitalcollections.nypl.org/items/9d4e7020-83b9-0132-4aed-58d385a7b928';
 const REPO = 'https://github.com/mayank-jain632/green-book-texas-1956';
 
-export function AboutData({ open, onToggle }) {
+export function AboutData({ open, onToggle, onContentNote }) {
   return (
     <details id="about-data" className="control-block about" open={open} onToggle={onToggle}>
       <summary>About this data and its limits</summary>
@@ -40,6 +40,7 @@ export function AboutData({ open, onToggle }) {
           and a tool cannot rebuild that.
         </li>
       </ul>
+      <p><a href="#content-note" onClick={(event) => { event.preventDefault(); onContentNote?.(); }}>Content note</a></p>
       <p className="muted">
         Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.
         Tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>. State outlines by{' '}

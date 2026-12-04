@@ -17,6 +17,7 @@ export default function App() {
   const [highlightedIds, setHighlightedIds] = useState([]);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [settledCount, setSettledCount] = useState(0);
+  const [contentNoteSignal, setContentNoteSignal] = useState(0);
   const onResultVisible = useCallback(() => setSettledCount((count) => count + 1), []);
 
   useEffect(() => {
@@ -56,7 +57,7 @@ export default function App() {
 
   return (
     <div className="layout">
-      <ContentNote />
+      <ContentNote reopenSignal={contentNoteSignal} />
       <Panel
         routes={data.routes}
         route={route}
@@ -72,6 +73,7 @@ export default function App() {
         allListings={projected.listings}
         allTowns={projected.sundown}
         onResultVisible={onResultVisible}
+        onContentNote={() => setContentNoteSignal((count) => count + 1)}
         aboutOpen={aboutOpen}
         onAboutToggle={(event) => setAboutOpen(event.currentTarget.open)}
       />

@@ -5,7 +5,7 @@ import { RouteResults } from './RouteResults.jsx';
 import { ViewControls } from './ViewControls.jsx';
 import { saveViewImage } from '../../lib/saveView.js';
 
-export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute, buffer, onBuffer, highlightedIds, onHighlight, allListings, allTowns, aboutOpen, onAboutToggle, onResultVisible }) {
+export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute, buffer, onBuffer, highlightedIds, onHighlight, allListings, allTowns, aboutOpen, onAboutToggle, onResultVisible, onContentNote }) {
   const [exportStatus, setExportStatus] = useState('');
   const exportImage = async () => {
     setExportStatus('Creating image...');
@@ -46,7 +46,7 @@ export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute,
         <button type="button" onClick={exportImage}>Save this view as an image</button>
         <p role="status">{exportStatus}</p>
       </div>
-      <AboutData open={aboutOpen} onToggle={onAboutToggle} />
+      <AboutData open={aboutOpen} onToggle={onAboutToggle} onContentNote={onContentNote} />
       <footer className="panel-footer">
         Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.
         Tiles by <a href="https://www.openstreetmap.fr/">OpenStreetMap France</a>. State outlines by{' '}
