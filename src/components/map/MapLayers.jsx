@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Marker, Popup, Tooltip, useMapEvents } from 'react-leaflet';
+import { Marker, Popup, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import { cityGroupIcon, clusterIcon, listingIcon, neutralTownIcon, townIcon } from './markerIcons.js';
 import { CityGroupPopup, ListingPopup } from '../popups/ListingPopup.jsx';
 import { TownPopup } from '../popups/TownPopup.jsx';
 import { clusterPlaces } from '../../lib/clusterPlaces.js';
+import { cityBadgeOffsets } from '../../lib/cityBadgeOffsets.js';
 
 const DIMMED = 0.35;
 const opacityFor = (isActive) => (isActive ? 1 : DIMMED);
@@ -90,7 +91,9 @@ function TownClusterPopup({ members }) {
 }
 
 export function ListingMarkers({ placed, groups, activeIds, highlightedIds, onHighlight }) {
+  const map = useMap();
   const clusters = useClusters(placed);
+  const offsets = cityBadgeOffsets(groups, clusters, (place) => map.latLngToContainerPoint([place.lat, place.lon]), map.getSize());
   return (
     <>
       {clusters.map((cluster) => cluster.members.length === 1 ? (
@@ -126,12 +129,12 @@ export function ListingMarkers({ placed, groups, activeIds, highlightedIds, onHi
           <Popup maxWidth={340} {...POPUP_PADDING}><ListingClusterPopup members={cluster.members} /></Popup>
         </HighlightMarker>
       ))}
-      {groups.map((group) => (
+      {groups.map((group, index) => (
         <HighlightMarker
           key={group.city}
           highlighted={group.members.some((m) => highlightedIds.includes(m.id))}
           position={[group.lat, group.lon]}
-          icon={cityGroupIcon(group.members.length)}
+          icon={cityGroupIcon(group.members.length, offsets[index])}
           opacity={opacityFor(group.members.some((m) => activeIds.has(m.id)))}
           zIndexOffset={group.members.some((m) => highlightedIds.includes(m.id)) ? 1000 : 0}
           eventHandlers={{ mouseover: () => onHighlight(group.members.map((m) => m.id)), mouseout: () => onHighlight([]) }}
@@ -140,7 +143,7 @@ export function ListingMarkers({ placed, groups, activeIds, highlightedIds, onHi
           title={`${group.members.length} Green Book listings in ${group.city}, approximate (city)`}
         >
           <Popup maxWidth={340} {...POPUP_PADDING}>
-            <CityGroupPopup group={group} />
+            <CityGroupPopup group={group} shifted={offsets[index].x !== 0 || offsets[index].y !== 0} />
           </Popup>
         </HighlightMarker>
       ))}

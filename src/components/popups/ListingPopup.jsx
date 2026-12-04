@@ -41,7 +41,7 @@ export function ListingPopup({ listing }) {
 }
 
 /** Several listings that share one approximate town-center point. */
-export function CityGroupPopup({ group }) {
+export function CityGroupPopup({ group, shifted = false }) {
   return (
     <article className="popup">
       <p className="popup-era popup-era-1956">1956 information, as printed</p>
@@ -51,6 +51,7 @@ export function CityGroupPopup({ group }) {
       <p className="popup-note">
         <strong>Location: approximate (city).</strong> These could not be placed at a street address, so
         they share one point at the center of {group.city}. They are not at the same place.
+        {shifted && ' The badge is shifted on screen so nearby address markers remain visible.'}
       </p>
       <ul className="popup-list">
         {group.members.map((m) => (

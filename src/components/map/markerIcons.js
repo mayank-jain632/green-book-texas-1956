@@ -3,13 +3,13 @@ import L from 'leaflet';
 // Evidence tiers use the sundown database entry's own wording, in this order.
 export const TIERS = ['Surely', 'Probable', 'Possible'];
 
-const svgIcon = (html, size) =>
+const svgIcon = (html, size, offset = { x: 0, y: 0 }) =>
   L.divIcon({
     className: 'marker-icon',
     html,
     iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-    popupAnchor: [0, -size / 2],
+    iconAnchor: [size / 2 - offset.x, size / 2 - offset.y],
+    popupAnchor: [offset.x, -size / 2 + offset.y],
   });
 
 // SVG attributes survive the image export when stylesheet rules do not.
@@ -28,12 +28,14 @@ export const listingIcon = () => listing;
 
 /** Dashed ring with a count: listings that could only be placed at a town center. */
 const cityIcons = new Map();
-export const cityGroupIcon = (count) => {
-  if (!cityIcons.has(count)) cityIcons.set(count, svgIcon(
+export const cityGroupIcon = (count, offset = { x: 0, y: 0 }) => {
+  const key = `${count}:${offset.x}:${offset.y}`;
+  if (!cityIcons.has(key)) cityIcons.set(key, svgIcon(
     `<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><circle cx="18" cy="18" r="14" class="mk-city-outline" fill="none" stroke="white" stroke-width="6"/><circle cx="18" cy="18" r="14" class="mk-city" fill="${PAPER}" stroke="${GREEN}" stroke-width="3" stroke-dasharray="5 4"/><text x="18" y="23" text-anchor="middle" class="mk-count" ${countStyle(INK)}>${Number(count)}</text></svg>`,
     36,
+    offset,
   ));
-  return cityIcons.get(count);
+  return cityIcons.get(key);
 };
 
 const DIAMOND = 'M16 3 L29 16 L16 29 L3 16 Z';

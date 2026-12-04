@@ -37,6 +37,20 @@ test('route strip has ordered text and links focused stops to map markers', asyn
   await expect(page.locator('.marker-icon.is-highlighted').first()).toBeVisible();
 });
 
+test('second gap appears on the strip and map while Midland markers remain separate', async ({ page }) => {
+  await openApp(page);
+  await page.getByLabel(/El Paso to Dallas/).check();
+  await expect(page.locator('.second-gap-note')).toContainText('298 miles, Midland to Fort Worth');
+  await expect(page.locator('.route-strip-second-gap')).toBeVisible();
+  await expect(page.locator('.leaflet-overlay-pane path[stroke="#d7975e"]')).toHaveCount(1);
+  const badge = page.locator('.leaflet-marker-icon[title="1 Green Book listings in Midland, approximate (city)"]');
+  const dot = page.locator('.leaflet-marker-icon[title*="King Sandwich Restaurant, Midland"]');
+  const [badgeBox, dotBox] = await Promise.all([badge.boundingBox(), dot.boundingBox()]);
+  const badgeCenter = { x: badgeBox.x + badgeBox.width / 2, y: badgeBox.y + badgeBox.height / 2 };
+  const dotCenter = { x: dotBox.x + dotBox.width / 2, y: dotBox.y + dotBox.height / 2 };
+  expect(Math.hypot(badgeCenter.x - dotCenter.x, badgeCenter.y - dotCenter.y)).toBeGreaterThanOrEqual(34);
+});
+
 test('map key can be collapsed and remembers that choice', async ({ page }) => {
   await openApp(page);
   const key = page.locator('.map-legend');
