@@ -13,6 +13,7 @@ export default function App() {
   const [layers, setLayers] = useState({ listings: true, towns: true });
   const [routeId, setRouteId] = useState('');
   const [buffer, setBuffer] = useState(DEFAULT_BUFFER_MILES);
+  const [highlightedIds, setHighlightedIds] = useState([]);
 
   const route = useMemo(() => data?.routes.find((r) => r.id === routeId) ?? null, [data, routeId]);
   const view = useMemo(
@@ -42,6 +43,8 @@ export default function App() {
         onRoute={setRouteId}
         buffer={buffer}
         onBuffer={setBuffer}
+        highlightedIds={highlightedIds}
+        onHighlight={setHighlightedIds}
       />
       <main className="map-area">
         <TexasMap
@@ -51,6 +54,8 @@ export default function App() {
           showTowns={layers.towns}
           route={route}
           view={view}
+          highlightedIds={highlightedIds}
+          onHighlight={setHighlightedIds}
         />
         <p className="map-caption">
           {route

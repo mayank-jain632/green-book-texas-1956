@@ -4,7 +4,7 @@ import { RouteControls } from './RouteControls.jsx';
 import { RouteResults } from './RouteResults.jsx';
 import { ViewControls } from './ViewControls.jsx';
 
-export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute, buffer, onBuffer }) {
+export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute, buffer, onBuffer, highlightedIds, onHighlight }) {
   return (
     <aside className="panel" aria-label="Controls and results">
       <header>
@@ -25,7 +25,7 @@ export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute,
         </details>
       </header>
       <RouteControls routes={routes} routeId={routeId} onRoute={onRoute} />
-      {route && <RouteResults route={route} view={view} buffer={buffer} onBuffer={onBuffer} />}
+      {route && <RouteResults route={route} view={view} buffer={buffer} onBuffer={onBuffer} highlightedIds={highlightedIds} onHighlight={onHighlight} />}
       <ViewControls layers={layers} onLayers={onLayers} />
       <Legend />
       <AboutData />

@@ -25,6 +25,18 @@ test('route selection reports the longest gap with both bracketing listings', as
   await expect(results.getByRole('link', { name: 'Vidor' })).toBeVisible();
 });
 
+test('route strip has ordered text and links focused stops to map markers', async ({ page }) => {
+  await openApp(page);
+  await page.getByLabel(/El Paso to Dallas/).check();
+  const strip = page.locator('.route-strip');
+  await expect(strip.getByText('El Paso')).toBeVisible();
+  await expect(strip.getByText('Dallas')).toBeVisible();
+  await strip.getByText('Stops in order as text').click();
+  await expect(strip.locator('ol li').first()).toBeVisible();
+  await strip.locator('.strip-stop').first().focus();
+  await expect(page.locator('.marker-icon.is-highlighted').first()).toBeVisible();
+});
+
 test('changing the buffer updates the counts', async ({ page }) => {
   await openApp(page);
   await page.getByLabel(/Houston to Orange/).check();

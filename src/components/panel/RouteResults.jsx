@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { MAX_BUFFER, MIN_BUFFER } from './RouteControls.jsx';
+import { RouteStrip } from './RouteStrip.jsx';
 
 const mi = (n) => `${Math.round(n)} miles`;
 const label = (p) => `${p.name} (${p.city}${p.location_quality === 'address match' ? '' : ', placed at town center'})`;
 
-export function RouteResults({ route, view, buffer, onBuffer }) {
+export function RouteResults({ route, view, buffer, onBuffer, highlightedIds, onHighlight }) {
   const { gap, listings, towns } = view;
   const approx = gap.miles !== null && [gap.from, gap.to].some((p) => p.location_quality !== 'address match');
   const ref = useRef(null);
@@ -35,6 +36,7 @@ export function RouteResults({ route, view, buffer, onBuffer }) {
             <p className="big-number">{mi(gap.miles)}</p>
             <p className="result-brackets">{label(gap.from)} to {label(gap.to)}</p>
             <p>Distance along today&rsquo;s road between these two listed places, shown by the dotted orange line.</p>
+            <RouteStrip route={route} view={view} highlightedIds={highlightedIds} onHighlight={onHighlight} />
             {approx && (
               <p className="map-note">At least one end is only placed at a town center, so this is approximate.</p>
             )}

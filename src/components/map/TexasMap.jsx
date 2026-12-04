@@ -42,7 +42,7 @@ function InvalidateOnContainerResize() {
   return null;
 }
 
-export function TexasMap({ listings, towns, showListings, showTowns, route, view }) {
+export function TexasMap({ listings, towns, showListings, showTowns, route, view, highlightedIds, onHighlight }) {
   const [resetCount, setResetCount] = useState(0);
   const split = useMemo(() => splitByQuality(listings), [listings]);
   const cumulative = useMemo(() => (route ? cumulativeMiles(route.coordinates) : null), [route]);
@@ -91,8 +91,8 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
           interactive={false}
         />
       )}
-      {showListings && <ListingMarkers placed={split.placed} groups={split.groups} activeIds={activeIds} />}
-      {showTowns && <TownMarkers towns={towns} activeIds={activeIds} />}
+      {showListings && <ListingMarkers placed={split.placed} groups={split.groups} activeIds={activeIds} highlightedIds={highlightedIds} onHighlight={onHighlight} />}
+      {showTowns && <TownMarkers towns={towns} activeIds={activeIds} highlightedIds={highlightedIds} onHighlight={onHighlight} />}
     </MapContainer>
     <button type="button" className="reset-view" onClick={() => setResetCount((n) => n + 1)}>
       Reset view

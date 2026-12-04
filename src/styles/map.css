@@ -29,6 +29,7 @@
 }
 
 .marker-icon { background: none; border: 0; }
+.marker-icon.is-highlighted { filter: drop-shadow(0 0 5px var(--c-focus)) drop-shadow(0 0 2px white); }
 .marker-icon svg { display: block; overflow: visible; }
 .mk-listing { fill: var(--c-green); stroke: var(--c-paper); stroke-width: 2; }
 .mk-city { fill: var(--c-paper); stroke: var(--c-green); stroke-width: 2.5; stroke-dasharray: 4 3; }
