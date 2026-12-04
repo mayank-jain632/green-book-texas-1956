@@ -54,13 +54,20 @@
 .marker-icon { background: none; border: 0; }
 .marker-icon.is-highlighted { filter: drop-shadow(0 0 5px var(--c-focus)) drop-shadow(0 0 2px white); }
 .marker-icon svg { display: block; overflow: visible; }
-.mk-listing { fill: var(--c-green); stroke: var(--c-paper); stroke-width: 2; }
-.mk-city { fill: var(--c-paper); stroke: var(--c-green); stroke-width: 2.5; stroke-dasharray: 4 3; }
-.mk-count { font: 600 12px var(--font-ui); fill: var(--c-ink); }
-.mk-town { stroke: var(--c-brick); stroke-width: 2.5; stroke-linejoin: round; }
+.mk-listing { fill: var(--c-green); stroke: white; stroke-width: 3; }
+.mk-city-outline { fill: none; stroke: white; stroke-width: 6; }
+.mk-city { fill: var(--c-paper); stroke: var(--c-green); stroke-width: 3; stroke-dasharray: 5 4; }
+.mk-count { font: 600 14px var(--font-ui); fill: var(--c-ink); }
+.mk-town-outline { fill: none; stroke: white; stroke-width: 6; stroke-linejoin: round; }
+.mk-town { stroke: var(--c-brick); stroke-width: 3; stroke-linejoin: round; }
 .mk-town-solid { fill: var(--c-brick); }
 .mk-town-empty { fill: var(--c-paper); }
 .mk-town-half { fill: var(--c-brick); }
+.mk-neutral { fill: #66635d; stroke: white; stroke-width: 3; }
+.mk-cluster-listing { fill: var(--c-green); stroke: white; stroke-width: 3; }
+.mk-cluster-town { fill: var(--c-brick); stroke: white; stroke-width: 3; stroke-linejoin: round; }
+.mk-cluster-neutral { fill: #66635d; stroke: white; stroke-width: 3; stroke-linejoin: round; }
+.mk-cluster-count { font: 600 14px var(--font-ui); fill: white; }
 
 .marker-icon:focus-visible svg { filter: drop-shadow(0 0 0 var(--c-focus)); outline: 3px solid var(--c-focus); outline-offset: 2px; border-radius: 2px; }
 

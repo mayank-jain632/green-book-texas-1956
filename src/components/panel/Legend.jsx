@@ -34,6 +34,7 @@ export function Legend() {
         ))}
       </ul>
       <div className="legend-gap"><span aria-hidden="true" /> Dotted orange line: longest gap</div>
+      <p className="muted">Number badges group nearby markers. Open one to see every name.</p>
       <p className="muted">
         Strength words are the database&rsquo;s own labels.
       </p>

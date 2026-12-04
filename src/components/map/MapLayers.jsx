@@ -1,37 +1,114 @@
-import { useEffect, useRef } from 'react';
-import { Marker, Popup } from 'react-leaflet';
-import { cityGroupIcon, listingIcon, townIcon } from './markerIcons.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Marker, Popup, Tooltip, useMapEvents } from 'react-leaflet';
+import { cityGroupIcon, clusterIcon, listingIcon, neutralTownIcon, townIcon } from './markerIcons.js';
 import { CityGroupPopup, ListingPopup } from '../popups/ListingPopup.jsx';
 import { TownPopup } from '../popups/TownPopup.jsx';
+import { clusterPlaces } from '../../lib/clusterPlaces.js';
 
 const DIMMED = 0.35;
 const opacityFor = (isActive) => (isActive ? 1 : DIMMED);
 
-function HighlightMarker({ highlighted, children, ...props }) {
+function HighlightMarker({ highlighted, onFocus, onBlur, children, ...props }) {
   const markerRef = useRef(null);
   useEffect(() => {
     markerRef.current?.getElement()?.classList.toggle('is-highlighted', highlighted);
   }, [highlighted]);
+  useEffect(() => {
+    const element = markerRef.current?.getElement();
+    const marker = markerRef.current;
+    if (!element || !marker) return;
+    const focus = () => { onFocus?.(); marker.openTooltip(); };
+    const blur = () => { onBlur?.(); marker.closeTooltip(); };
+    element.addEventListener('focus', focus);
+    element.addEventListener('blur', blur);
+    return () => {
+      element.removeEventListener('focus', focus);
+      element.removeEventListener('blur', blur);
+    };
+  }, [onFocus, onBlur]);
   return <Marker ref={markerRef} {...props}>{children}</Marker>;
 }
 
+function useClusters(places, threshold = 38) {
+  const [revision, setRevision] = useState(0);
+  const map = useMapEvents({
+    zoomend: () => setRevision((n) => n + 1),
+    moveend: () => setRevision((n) => n + 1),
+    resize: () => setRevision((n) => n + 1),
+  });
+  return useMemo(
+    () => clusterPlaces(places, (place) => map.latLngToContainerPoint([place.lat, place.lon]), threshold),
+    [map, places, revision, threshold],
+  );
+}
+
+function ListingClusterPopup({ members }) {
+  return (
+    <article className="popup">
+      <h3>{members.length} Green Book listings in this map area</h3>
+      <p className="popup-note">This count badge groups nearby map points. The listed addresses remain separate.</p>
+      <ul className="popup-list">
+        {members.map((listing) => (
+          <li key={listing.id}>
+            <strong>{listing.name}</strong>, {listing.category}, {listing.address_raw || 'no address printed'}, {listing.city}.{' '}
+            <span className="popup-meta">Location: {listing.location_quality}.</span>{' '}
+            <a href={`https://images.nypl.org/index.php?id=${listing.source_page_image_id}&t=w`}>Page image</a>
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
+function TownClusterPopup({ members }) {
+  return (
+    <article className="popup">
+      <h3>{members.length} sundown database entries in this map area</h3>
+      <p className="popup-note">This count badge groups nearby town centers. Open each source for its evidence.</p>
+      <ul className="popup-list">
+        {members.map((town) => (
+          <li key={town.id}><a href={town.entry_url}>{town.place}</a>, entry wording: {town.status_label}</li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
 export function ListingMarkers({ placed, groups, activeIds, highlightedIds, onHighlight }) {
+  const clusters = useClusters(placed);
   return (
     <>
-      {placed.map((listing) => (
+      {clusters.map((cluster) => cluster.members.length === 1 ? (
         <HighlightMarker
-          key={listing.id}
-          highlighted={highlightedIds.includes(listing.id)}
-          position={[listing.lat, listing.lon]}
+          key={cluster.members[0].id}
+          highlighted={highlightedIds.includes(cluster.members[0].id)}
+          position={[cluster.lat, cluster.lon]}
           icon={listingIcon()}
-          opacity={opacityFor(activeIds.has(listing.id))}
-          zIndexOffset={highlightedIds.includes(listing.id) ? 1000 : 0}
-          eventHandlers={{ mouseover: () => onHighlight([listing.id]), mouseout: () => onHighlight([]), focus: () => onHighlight([listing.id]), blur: () => onHighlight([]) }}
-          title={`${listing.name}, ${listing.city} (Green Book listing, address match)`}
+          opacity={opacityFor(activeIds.has(cluster.members[0].id))}
+          zIndexOffset={highlightedIds.includes(cluster.members[0].id) ? 1000 : 0}
+          eventHandlers={{ mouseover: () => onHighlight([cluster.members[0].id]), mouseout: () => onHighlight([]) }}
+          onFocus={() => onHighlight([cluster.members[0].id])}
+          onBlur={() => onHighlight([])}
+          title={`${cluster.members[0].name}, ${cluster.members[0].city} (Green Book listing, address match)`}
         >
           <Popup maxWidth={320}>
-            <ListingPopup listing={listing} />
+            <ListingPopup listing={cluster.members[0]} />
           </Popup>
+        </HighlightMarker>
+      ) : (
+        <HighlightMarker
+          key={cluster.members.map((p) => p.id).join('-')}
+          highlighted={cluster.members.some((p) => highlightedIds.includes(p.id))}
+          position={[cluster.lat, cluster.lon]}
+          icon={clusterIcon(cluster.members.length, 'listing')}
+          opacity={opacityFor(cluster.members.some((p) => activeIds.has(p.id)))}
+          zIndexOffset={cluster.members.some((p) => highlightedIds.includes(p.id)) ? 1000 : 10}
+          eventHandlers={{ mouseover: () => onHighlight(cluster.members.map((p) => p.id)), mouseout: () => onHighlight([]) }}
+          onFocus={() => onHighlight(cluster.members.map((p) => p.id))}
+          onBlur={() => onHighlight([])}
+          title={`${cluster.members.length} Green Book listings nearby: ${cluster.members.map((p) => p.name).join(', ')}`}
+        >
+          <Popup maxWidth={340}><ListingClusterPopup members={cluster.members} /></Popup>
         </HighlightMarker>
       ))}
       {groups.map((group) => (
@@ -42,7 +119,9 @@ export function ListingMarkers({ placed, groups, activeIds, highlightedIds, onHi
           icon={cityGroupIcon(group.members.length)}
           opacity={opacityFor(group.members.some((m) => activeIds.has(m.id)))}
           zIndexOffset={group.members.some((m) => highlightedIds.includes(m.id)) ? 1000 : 0}
-          eventHandlers={{ mouseover: () => onHighlight(group.members.map((m) => m.id)), mouseout: () => onHighlight([]), focus: () => onHighlight(group.members.map((m) => m.id)), blur: () => onHighlight([]) }}
+          eventHandlers={{ mouseover: () => onHighlight(group.members.map((m) => m.id)), mouseout: () => onHighlight([]) }}
+          onFocus={() => onHighlight(group.members.map((m) => m.id))}
+          onBlur={() => onHighlight([])}
           title={`${group.members.length} Green Book listings in ${group.city}, approximate (city)`}
         >
           <Popup maxWidth={340}>
@@ -55,20 +134,39 @@ export function ListingMarkers({ placed, groups, activeIds, highlightedIds, onHi
 }
 
 export function TownMarkers({ towns, activeIds, highlightedIds, onHighlight }) {
-  return towns.map((town) => (
+  const active = useMemo(() => towns.filter((town) => activeIds.has(town.id)), [towns, activeIds]);
+  const inactive = useMemo(() => towns.filter((town) => !activeIds.has(town.id)), [towns, activeIds]);
+  const activeClusters = useClusters(active);
+  const inactiveClusters = useClusters(inactive);
+  return [...activeClusters.map((cluster) => ({ ...cluster, neutral: false })), ...inactiveClusters.map((cluster) => ({ ...cluster, neutral: true }))].map((cluster) => cluster.members.length === 1 ? (
     <HighlightMarker
-      key={town.id}
-      highlighted={highlightedIds.includes(town.id)}
-      position={[town.lat, town.lon]}
-      icon={townIcon(town.status_label)}
-      opacity={opacityFor(activeIds.has(town.id))}
-      zIndexOffset={highlightedIds.includes(town.id) ? 1000 : 200}
-      eventHandlers={{ mouseover: () => onHighlight([town.id]), mouseout: () => onHighlight([]), focus: () => onHighlight([town.id]), blur: () => onHighlight([]) }}
-      title={`${town.place}: sundown database entry, ${town.status_label}`}
+      key={cluster.members[0].id}
+      highlighted={highlightedIds.includes(cluster.members[0].id)}
+      position={[cluster.lat, cluster.lon]}
+      icon={cluster.neutral ? neutralTownIcon() : townIcon(cluster.members[0].status_label)}
+      zIndexOffset={highlightedIds.includes(cluster.members[0].id) ? 1000 : 200}
+      eventHandlers={{ mouseover: () => onHighlight([cluster.members[0].id]), mouseout: () => onHighlight([]) }}
+      onFocus={() => onHighlight([cluster.members[0].id])}
+      onBlur={() => onHighlight([])}
+      title={`${cluster.members[0].place}: sundown database entry, ${cluster.members[0].status_label}${cluster.neutral ? ', outside chosen distance' : ''}`}
     >
-      <Popup maxWidth={340}>
-        <TownPopup town={town} />
-      </Popup>
+      <Tooltip direction="top">{cluster.members[0].place}: {cluster.members[0].status_label}</Tooltip>
+      <Popup maxWidth={340}><TownPopup town={cluster.members[0]} /></Popup>
+    </HighlightMarker>
+  ) : (
+    <HighlightMarker
+      key={cluster.members.map((p) => p.id).join('-')}
+      highlighted={cluster.members.some((p) => highlightedIds.includes(p.id))}
+      position={[cluster.lat, cluster.lon]}
+      icon={clusterIcon(cluster.members.length, 'town', cluster.neutral)}
+      zIndexOffset={cluster.members.some((p) => highlightedIds.includes(p.id)) ? 1000 : 250}
+      eventHandlers={{ mouseover: () => onHighlight(cluster.members.map((p) => p.id)), mouseout: () => onHighlight([]) }}
+      onFocus={() => onHighlight(cluster.members.map((p) => p.id))}
+      onBlur={() => onHighlight([])}
+      title={`${cluster.members.length} sundown database entries nearby: ${cluster.members.map((p) => p.place).join(', ')}`}
+    >
+      <Tooltip direction="top">{cluster.members.map((p) => `${p.place}: ${p.status_label}`).join('; ')}</Tooltip>
+      <Popup maxWidth={340}><TownClusterPopup members={cluster.members} /></Popup>
     </HighlightMarker>
   ));
 }
