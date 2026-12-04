@@ -73,13 +73,13 @@ export function RouteResults({ route, routes, view, buffer, onBuffer, highlighte
           <>
             <p className="big-number">{mi(gap.miles)}</p>
             <p className="result-brackets">{townSummary(gap.from, gap.to)}</p>
+            <p>Distance along today&rsquo;s road between these two listed places, shown by the dotted orange line.</p>
             {secondGap.miles !== null && (
               <p className="second-gap-note">
                 The next-longest stretch is {mi(secondGap.miles)}, {secondGap.from.city} to {secondGap.to.city}.{' '}
                 {intermediateTownSentence(route, listings, buffer)}
               </p>
             )}
-            <p>Distance along today&rsquo;s road between these two listed places, shown by the dotted orange line.</p>
             <RouteStrip route={route} view={view} highlightedIds={highlightedIds} onHighlight={onHighlight} />
             {approx && (
               <p className="map-note">At least one end is only placed at a town center, so this is approximate.</p>
