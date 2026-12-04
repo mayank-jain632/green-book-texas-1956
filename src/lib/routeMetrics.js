@@ -1,6 +1,6 @@
 // Pure helpers for the route panel. Positions and distances are in miles and were
 // precomputed in Python (scripts/compute_routes.py); this file only applies the
-// buffer setting and finds the longest stretch between consecutive listings.
+// buffer setting and ranks the stretches between consecutive listings.
 
 const EARTH_RADIUS_MILES = 3958.8;
 const MILES_PER_DEGREE = 69.0933;
@@ -62,13 +62,20 @@ export function withRouteFits(places, routes) {
 
 /** Sub-line of the route between two positions, as Leaflet [lat, lon] pairs. */
 export function sliceRoute(coordinates, cumulative, fromMiles, toMiles) {
-  const part = [];
-  for (let i = 0; i < coordinates.length; i += 1) {
-    if (cumulative[i] >= fromMiles && cumulative[i] <= toMiles) {
-      part.push([coordinates[i][1], coordinates[i][0]]);
-    }
-  }
-  return part;
+  const pointAt = (mile) => {
+    const segment = cumulative.findIndex((distance, index) => index > 0 && distance >= mile);
+    if (segment < 1) return [coordinates.at(-1)[1], coordinates.at(-1)[0]];
+    const start = cumulative[segment - 1];
+    const portion = (mile - start) / (cumulative[segment] - start || 1);
+    const [lonA, latA] = coordinates[segment - 1];
+    const [lonB, latB] = coordinates[segment];
+    return [latA + (latB - latA) * portion, lonA + (lonB - lonA) * portion];
+  };
+  return [
+    pointAt(fromMiles),
+    ...coordinates.flatMap(([lon, lat], index) => cumulative[index] > fromMiles && cumulative[index] < toMiles ? [[lat, lon]] : []),
+    pointAt(toMiles),
+  ];
 }
 
 const fitFor = (place, routeId) => place.route_fit[routeId];
@@ -79,20 +86,22 @@ const isInside = (place, routeId, bufferMiles) => {
 const alongMiles = (place, routeId) => fitFor(place, routeId)[1];
 
 /**
- * Listings and sundown entries within the buffer of a route, plus the longest
- * distance along the route between two consecutive Green Book listings.
+ * Listings and sundown entries within the buffer of a route, plus the two
+ * longest distances between consecutive Green Book listings.
  */
 export function routeView(listings, towns, routeId, bufferMiles) {
   const byAlong = (a, b) => alongMiles(a, routeId) - alongMiles(b, routeId);
   const insideListings = listings.filter((p) => isInside(p, routeId, bufferMiles)).sort(byAlong);
   const insideTowns = towns.filter((p) => isInside(p, routeId, bufferMiles)).sort(byAlong);
 
-  let gap = { miles: null, from: null, to: null };
+  const gaps = [];
   for (let i = 1; i < insideListings.length; i += 1) {
     const from = insideListings[i - 1];
     const to = insideListings[i];
     const miles = alongMiles(to, routeId) - alongMiles(from, routeId);
-    if (gap.miles === null || miles > gap.miles) gap = { miles, from, to };
+    gaps.push({ miles, from, to });
   }
-  return { listings: insideListings, towns: insideTowns, gap };
+  gaps.sort((a, b) => b.miles - a.miles);
+  const emptyGap = { miles: null, from: null, to: null };
+  return { listings: insideListings, towns: insideTowns, gap: gaps[0] ?? emptyGap, secondGap: gaps[1] ?? emptyGap };
 }

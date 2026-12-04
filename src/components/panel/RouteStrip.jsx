@@ -6,7 +6,7 @@ const percent = (miles, total) => `${Math.max(0, Math.min(100, (miles / total) *
 const placeName = (place) => place.name ?? place.place;
 
 export function RouteStrip({ route, view, highlightedIds, onHighlight }) {
-  const { listings, towns, gap } = view;
+  const { listings, towns, gap, secondGap } = view;
   const trackRef = useRef(null);
   const [trackWidth, setTrackWidth] = useState(320);
   useEffect(() => {
@@ -33,6 +33,9 @@ export function RouteStrip({ route, view, highlightedIds, onHighlight }) {
       </div>
       <div ref={trackRef} className="route-strip-track" role="group" aria-label={`Stops along ${route.name}, from ${route.origin} to ${route.destination}`}>
         <div className="route-strip-line" aria-hidden="true" />
+        {secondGap.miles !== null && (
+          <div className="route-strip-second-gap" style={{ left: percent(position(secondGap.from, route), route.length_miles), width: percent(secondGap.miles, route.length_miles) }} aria-hidden="true" />
+        )}
         <div className="route-strip-gap" style={{ left: percent(from, route.length_miles), width: percent(to - from, route.length_miles) }} aria-hidden="true">
           <span>{Math.round(gap.miles)} mi</span>
         </div>

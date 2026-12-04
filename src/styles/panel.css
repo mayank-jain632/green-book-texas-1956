@@ -81,6 +81,7 @@ legend { font: 600 var(--text-sm) var(--font-ui); padding: 0; margin-bottom: var
 .route-strip-track { position: relative; height: 5.65rem; margin: 0 1.2rem; }
 .route-strip-line { position: absolute; top: 2rem; left: 0; right: 0; height: 4px; background: var(--c-ink-soft); }
 .route-strip-gap { position: absolute; top: 1.5rem; height: 1rem; background: #e7a15e; border: 1px solid var(--c-gap); }
+.route-strip-second-gap { position: absolute; top: 1.5rem; height: 1rem; background: #f5c894; border: 1px solid #b77943; }
 .route-strip-gap span { position: absolute; left: 50%; top: -1.45rem; transform: translateX(-50%); white-space: nowrap; color: var(--c-gap); font-weight: 600; }
 .strip-stop { position: absolute; z-index: 1; top: 1.55rem; transform: translateX(-50%); padding: 0; cursor: pointer; }
 .strip-listing { width: 6px; height: 1.05rem; background: var(--c-green); border: 1px solid white; box-shadow: 0 0 0 1px var(--c-green); }
@@ -101,6 +102,7 @@ legend { font: 600 var(--text-sm) var(--font-ui); padding: 0; margin-bottom: var
 .strip-stops-text { margin-top: var(--space-2); }
 .strip-stops-text ol { max-height: 9rem; overflow-y: auto; padding-left: 1.5rem; }
 .big-number { font-size: 2.25rem; font-weight: 600; margin: 0; color: var(--c-gap); line-height: 1.1; }
+.second-gap-note { margin: var(--space-2) 0; font: 400 var(--text-sm)/1.4 var(--font-ui); }
 .map-note { font: 400 var(--text-sm) var(--font-ui); color: var(--c-ink-soft); border-left: 3px solid var(--c-rule); padding-left: var(--space-2); }
 
 .plain-list { margin: 0; padding-left: 1.1rem; }

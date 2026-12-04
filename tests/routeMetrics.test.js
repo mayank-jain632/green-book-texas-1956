@@ -31,6 +31,25 @@ describe('routeView', () => {
     }
   });
 
+  it('finds the next-longest consecutive listing gap at each distance', () => {
+    const expected = {
+      'el-paso-dallas': [[298, 'Midland', 'Fort Worth'], [298, 'Midland', 'Fort Worth'], [298, 'Midland', 'Fort Worth']],
+      'houston-dallas': [[52, 'Corsicana', 'Dallas'], [52, 'Corsicana', 'Dallas'], [27, 'Corsicana', 'Waxahachie']],
+      'houston-orange': [[23, 'Beaumont', 'Orange'], [23, 'Beaumont', 'Orange'], [21, 'Port Arthur', 'Orange']],
+    };
+    for (const route of routes) {
+      for (const [index, buffer] of [5, 10, 25].entries()) {
+        const view = routeView(projectedListings, projectedTowns, route.id, buffer);
+        const [miles, from, to] = expected[route.id][index];
+        expect(Math.round(view.secondGap.miles)).toBe(miles);
+        expect([view.secondGap.from.city, view.secondGap.to.city]).toEqual([from, to]);
+        expect(view.secondGap.miles).toBeLessThanOrEqual(view.gap.miles);
+        const fromIndex = view.listings.findIndex((listing) => listing.id === view.secondGap.from.id);
+        expect(view.listings[fromIndex + 1].id).toBe(view.secondGap.to.id);
+      }
+    }
+  });
+
   it('never loses listings when the buffer grows', () => {
     const small = routeView(projectedListings, projectedTowns, 'houston-orange', 3);
     const large = routeView(projectedListings, projectedTowns, 'houston-orange', 50);
@@ -40,6 +59,7 @@ describe('routeView', () => {
   it('reports no gap when fewer than two listings are in the buffer', () => {
     const view = routeView(projectedListings, projectedTowns, 'houston-orange', 0);
     expect(view.gap.miles).toBeNull();
+    expect(view.secondGap.miles).toBeNull();
   });
 
   it('sorts flagged towns by position along the route', () => {
@@ -73,5 +93,11 @@ describe('sliceRoute', () => {
     const part = sliceRoute(route.coordinates, cumulative, 20, 40);
     expect(part.length).toBeGreaterThan(1);
     expect(part.length).toBeLessThan(route.coordinates.length);
+    expect(part[0]).not.toEqual(part[1]);
+    expect(part.at(-1)).not.toEqual(part.at(-2));
+  });
+
+  it('includes the exact start and end of a short shaded stretch', () => {
+    expect(sliceRoute([[0, 0], [10, 0]], [0, 100], 20, 40)).toEqual([[0, 2], [0, 4]]);
   });
 });

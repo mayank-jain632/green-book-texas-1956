@@ -36,6 +36,7 @@
 .map-legend .muted { margin: var(--space-2) 0 0; font-size: 0.7rem; }
 .legend-gap { display: flex; align-items: center; gap: var(--space-2); }
 .legend-gap span { display: inline-block; width: 1.5rem; border-top: 5px dotted var(--c-gap); }
+.legend-second-gap span { border-top-color: #d7975e; }
 @media (max-width: 52rem) {
   .map-legend { max-height: 38dvh; right: var(--space-2); }
 }

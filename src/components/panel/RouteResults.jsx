@@ -13,7 +13,7 @@ const townSummary = (from, to) => {
 };
 
 export function RouteResults({ route, routes, view, buffer, onBuffer, highlightedIds, onHighlight, allListings, allTowns, onResultVisible }) {
-  const { gap, listings, towns } = view;
+  const { gap, secondGap, listings, towns } = view;
   const approx = gap.miles !== null && [gap.from, gap.to].some((p) => p.location_quality !== 'address match');
   const ref = useRef(null);
   useEffect(() => {
@@ -71,6 +71,12 @@ export function RouteResults({ route, routes, view, buffer, onBuffer, highlighte
         ) : (
           <>
             <p className="big-number">{mi(gap.miles)}</p>
+            {secondGap.miles !== null && (
+              <p className="second-gap-note">
+                The next-longest stretch is {mi(secondGap.miles)}, {secondGap.from.city} to {secondGap.to.city}.
+                Across this drive, {listingTowns} {listingTowns === 1 ? 'town has' : 'towns have'} Green Book listings within {buffer} miles.
+              </p>
+            )}
             <p className="result-brackets">{townSummary(gap.from, gap.to)}</p>
             <p>Distance along today&rsquo;s road between these two listed places, shown by the dotted orange line.</p>
             <RouteStrip route={route} view={view} highlightedIds={highlightedIds} onHighlight={onHighlight} />

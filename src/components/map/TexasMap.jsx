@@ -163,11 +163,15 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
     return new Set([...view.listings, ...view.towns].map((p) => p.id));
   }, [route, view, listings, towns]);
 
-  const gapLine = useMemo(() => {
-    if (!route || view.gap.miles === null) return null;
-    const start = view.gap.from.route_fit[route.id][1];
-    const end = view.gap.to.route_fit[route.id][1];
-    return sliceRoute(route.coordinates, cumulative, start, end);
+  const gapLines = useMemo(() => {
+    if (!route) return { longest: null, second: null };
+    const lineFor = (gap) => gap?.miles === null || !gap ? null : sliceRoute(
+      route.coordinates,
+      cumulative,
+      gap.from.route_fit[route.id][1],
+      gap.to.route_fit[route.id][1],
+    );
+    return { longest: lineFor(view.gap), second: lineFor(view.secondGap) };
   }, [route, view, cumulative]);
 
   return (
@@ -193,9 +197,16 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
           interactive={false}
         />
       )}
-      {gapLine && (
+      {gapLines.second && (
         <Polyline
-          positions={gapLine}
+          positions={gapLines.second}
+          pathOptions={{ color: '#d7975e', weight: 7, opacity: 0.9, dashArray: '2 10', lineCap: 'round' }}
+          interactive={false}
+        />
+      )}
+      {gapLines.longest && (
+        <Polyline
+          positions={gapLines.longest}
           pathOptions={{ color: '#b4580a', weight: 8, opacity: 0.8, dashArray: '2 10', lineCap: 'round' }}
           interactive={false}
         />
