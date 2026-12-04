@@ -3,6 +3,7 @@ import { MapContainer, Polyline, TileLayer, useMap } from 'react-leaflet';
 import { ListingMarkers, TownMarkers } from './MapLayers.jsx';
 import { cumulativeMiles, sliceRoute } from '../../lib/routeMetrics.js';
 import { splitByQuality } from '../../lib/groupListings.js';
+import { Legend } from '../panel/Legend.jsx';
 
 const TEXAS_BOUNDS = [[25.82, -106.66], [36.51, -93.49]];
 const PAN_BOUNDS = [[24.8, -107.9], [37.5, -92.2]];
@@ -97,6 +98,7 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
     <button type="button" className="reset-view" onClick={() => setResetCount((n) => n + 1)}>
       Reset view
     </button>
+    <Legend />
     </>
   );
 }

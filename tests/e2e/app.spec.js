@@ -37,6 +37,16 @@ test('route strip has ordered text and links focused stops to map markers', asyn
   await expect(page.locator('.marker-icon.is-highlighted').first()).toBeVisible();
 });
 
+test('map key can be collapsed and remembers that choice', async ({ page }) => {
+  await openApp(page);
+  const key = page.locator('.map-legend');
+  await expect(key).toHaveAttribute('open', '');
+  await key.getByText('Map key').click();
+  await expect(key).not.toHaveAttribute('open', '');
+  await page.reload();
+  await expect(page.locator('.map-legend')).not.toHaveAttribute('open', '');
+});
+
 test('changing the buffer updates the counts', async ({ page }) => {
   await openApp(page);
   await page.getByLabel(/Houston to Orange/).check();

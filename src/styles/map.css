@@ -11,6 +11,29 @@
   border: 1px solid var(--c-ink);
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
 }
+.map-legend {
+  position: absolute;
+  z-index: 600;
+  right: var(--space-3);
+  bottom: 2.5rem;
+  width: min(19rem, calc(100% - 2rem));
+  max-height: min(65dvh, 27rem);
+  overflow-y: auto;
+  padding: var(--space-2);
+  background: var(--c-paper);
+  border: 1px solid var(--c-ink);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+  font: 400 0.78rem var(--font-ui);
+}
+.map-legend summary { margin: 0; }
+.map-legend[open] summary { margin-bottom: var(--space-2); border-bottom: 1px solid var(--c-rule); }
+.map-legend .legend { font-size: 0.78rem; }
+.map-legend .muted { margin: var(--space-2) 0 0; font-size: 0.74rem; }
+.legend-gap { display: flex; align-items: center; gap: var(--space-2); }
+.legend-gap span { display: inline-block; width: 1.5rem; border-top: 5px dotted var(--c-gap); }
+@media (max-width: 52rem) {
+  .map-legend { max-height: 32dvh; right: var(--space-2); }
+}
 
 /* Mute the OpenStreetMap tiles so markers and routes read first. */
 .texas-map .leaflet-tile-pane { filter: grayscale(0.55) sepia(0.2) contrast(0.95); }

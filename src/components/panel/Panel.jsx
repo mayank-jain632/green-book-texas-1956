@@ -1,5 +1,4 @@
 import { AboutData } from './AboutData.jsx';
-import { Legend } from './Legend.jsx';
 import { RouteControls } from './RouteControls.jsx';
 import { RouteResults } from './RouteResults.jsx';
 import { ViewControls } from './ViewControls.jsx';
@@ -31,7 +30,6 @@ export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute,
         <p className="muted distance-prompt">Pick a drive to see how distance changes the result.</p>
       )}
       <ViewControls layers={layers} onLayers={onLayers} />
-      <Legend />
       <AboutData />
     </aside>
   );

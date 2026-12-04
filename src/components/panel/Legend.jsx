@@ -1,17 +1,30 @@
+import { useState } from 'react';
 import { listingIcon, cityGroupIcon, townIcon } from '../map/markerIcons.js';
 
 const iconHtml = (icon) => ({ __html: icon.options.html });
+const STORAGE_KEY = 'map-legend-open';
+const initiallyOpen = () => {
+  try { return localStorage.getItem(STORAGE_KEY) !== '0'; } catch { return true; }
+};
 
 const ITEMS = [
-  { icon: listingIcon(), text: 'Green Book listing, at its printed address' },
-  { icon: cityGroupIcon(3), text: 'Green Book listings placed only at a town center (the number is how many)' },
-  { icon: townIcon('Surely'), text: 'Sundown town entry. The fuller the diamond, the stronger the entry says its evidence is.' },
+  { icon: listingIcon(), text: 'Green Book listing at a matching street address today' },
+  { icon: cityGroupIcon(3), text: 'Green Book listings placed at a town center (number = listings)' },
+  { icon: townIcon('Surely'), text: 'Sundown entry: Surely' },
+  { icon: townIcon('Probable'), text: 'Sundown entry: Probable' },
+  { icon: townIcon('Possible'), text: 'Sundown entry: Possible' },
 ];
 
 export function Legend() {
+  const [open, setOpen] = useState(initiallyOpen);
+  const updateOpen = (event) => {
+    const next = event.currentTarget.open;
+    setOpen(next);
+    try { localStorage.setItem(STORAGE_KEY, next ? '1' : '0'); } catch { /* storage unavailable */ }
+  };
   return (
-    <section aria-labelledby="legend-heading" className="control-block">
-      <h2 id="legend-heading">What the markers mean</h2>
+    <details className="map-legend" open={open} onToggle={updateOpen}>
+      <summary>Map key</summary>
       <ul className="legend">
         {ITEMS.map((item) => (
           <li key={item.text}>
@@ -20,10 +33,10 @@ export function Legend() {
           </li>
         ))}
       </ul>
+      <div className="legend-gap"><span aria-hidden="true" /> Dotted orange line: longest gap</div>
       <p className="muted">
-        The strength words (Surely, Probable, Possible) are the database&rsquo;s own, not this project&rsquo;s
-        conclusion.
+        Strength words are the database&rsquo;s own labels.
       </p>
-    </section>
+    </details>
   );
 }
