@@ -3,7 +3,7 @@ import { ContentNote } from './components/ContentNote.jsx';
 import { TexasMap } from './components/map/TexasMap.jsx';
 import { Panel } from './components/panel/Panel.jsx';
 import { useDataset } from './hooks/useDataset.js';
-import { routeView } from './lib/routeMetrics.js';
+import { routeView, withRouteFits } from './lib/routeMetrics.js';
 
 const DEFAULT_BUFFER_MILES = 10;
 const EMPTY_VIEW = { listings: [], towns: [], gap: { miles: null, from: null, to: null } };
@@ -15,10 +15,15 @@ export default function App() {
   const [buffer, setBuffer] = useState(DEFAULT_BUFFER_MILES);
   const [highlightedIds, setHighlightedIds] = useState([]);
 
+  const projected = useMemo(() => data ? {
+    listings: withRouteFits(data.listings, data.routes),
+    sundown: withRouteFits(data.sundown, data.routes),
+  } : null, [data]);
+
   const route = useMemo(() => data?.routes.find((r) => r.id === routeId) ?? null, [data, routeId]);
   const view = useMemo(
-    () => (data && route ? routeView(data.listings, data.sundown, route.id, buffer) : EMPTY_VIEW),
-    [data, route, buffer],
+    () => (projected && route ? routeView(projected.listings, projected.sundown, route.id, buffer) : EMPTY_VIEW),
+    [projected, route, buffer],
   );
 
   if (status === 'loading') return <p className="status" role="status">Loading data</p>;
@@ -45,6 +50,8 @@ export default function App() {
         onBuffer={setBuffer}
         highlightedIds={highlightedIds}
         onHighlight={setHighlightedIds}
+        allListings={projected.listings}
+        allTowns={projected.sundown}
       />
       <main className="map-area">
         <TexasMap

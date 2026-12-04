@@ -42,7 +42,7 @@ test('changing the buffer updates the counts', async ({ page }) => {
   await page.getByLabel(/Houston to Orange/).check();
   const results = page.getByRole('region', { name: 'Houston to Orange' });
   await expect(results.getByText(/15 listings in/)).toBeVisible();
-  await results.getByText('Change how close counts as nearby').click();
+  await results.getByText('Fine tune: 10 miles').click();
   await page.locator('#buffer').fill('3');
   await expect(results.getByText(/within 3 miles/).first()).toBeVisible();
   await expect(results.getByText(/15 listings in/)).toHaveCount(0);

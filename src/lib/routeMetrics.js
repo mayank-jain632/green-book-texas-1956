@@ -3,6 +3,7 @@
 // buffer setting and finds the longest stretch between consecutive listings.
 
 const EARTH_RADIUS_MILES = 3958.8;
+const MILES_PER_DEGREE = 69.0933;
 const toRad = (deg) => (deg * Math.PI) / 180;
 
 function haversine([lon1, lat1], [lon2, lat2]) {
@@ -19,6 +20,44 @@ export function cumulativeMiles(coordinates) {
     out.push(out[i - 1] + haversine(coordinates[i - 1], coordinates[i]));
   }
   return out;
+}
+
+function projectPoint(place, coordinates, cumulative) {
+  let bestOff = Infinity;
+  let bestAlong = 0;
+  for (let i = 0; i < coordinates.length - 1; i += 1) {
+    const [lonA, latA] = coordinates[i];
+    const [lonB, latB] = coordinates[i + 1];
+    const scale = Math.cos(toRad((latA + latB) / 2)) * MILES_PER_DEGREE;
+    const ax = lonA * scale;
+    const bx = lonB * scale;
+    const px = place.lon * scale;
+    const ay = latA * MILES_PER_DEGREE;
+    const by = latB * MILES_PER_DEGREE;
+    const py = place.lat * MILES_PER_DEGREE;
+    const dx = bx - ax;
+    const dy = by - ay;
+    const lengthSquared = dx * dx + dy * dy;
+    const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSquared));
+    const off = Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+    if (off < bestOff) {
+      bestOff = off;
+      bestAlong = cumulative[i] + t * (cumulative[i + 1] - cumulative[i]);
+    }
+  }
+  return [Math.round(bestOff * 100) / 100, Math.round(bestAlong * 100) / 100];
+}
+
+/** Complete the cached route fits in memory, including places 30 to 50 miles off the road. */
+export function withRouteFits(places, routes) {
+  const lines = routes.map((route) => ({ ...route, cumulative: cumulativeMiles(route.coordinates) }));
+  return places.map((place) => {
+    const routeFit = { ...place.route_fit };
+    for (const route of lines) {
+      if (!routeFit[route.id]) routeFit[route.id] = projectPoint(place, route.coordinates, route.cumulative);
+    }
+    return { ...place, route_fit: routeFit };
+  });
 }
 
 /** Sub-line of the route between two positions, as Leaflet [lat, lon] pairs. */

@@ -1,5 +1,5 @@
 export const MIN_BUFFER = 1;
-export const MAX_BUFFER = 30;
+export const MAX_BUFFER = 50;
 
 export function RouteControls({ routes, routeId, onRoute }) {
   return (

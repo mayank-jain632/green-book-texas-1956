@@ -4,7 +4,7 @@ import { RouteControls } from './RouteControls.jsx';
 import { RouteResults } from './RouteResults.jsx';
 import { ViewControls } from './ViewControls.jsx';
 
-export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute, buffer, onBuffer, highlightedIds, onHighlight }) {
+export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute, buffer, onBuffer, highlightedIds, onHighlight, allListings, allTowns }) {
   return (
     <aside className="panel" aria-label="Controls and results">
       <header>
@@ -25,7 +25,11 @@ export function Panel({ routes, route, view, layers, onLayers, routeId, onRoute,
         </details>
       </header>
       <RouteControls routes={routes} routeId={routeId} onRoute={onRoute} />
-      {route && <RouteResults route={route} view={view} buffer={buffer} onBuffer={onBuffer} highlightedIds={highlightedIds} onHighlight={onHighlight} />}
+      {route ? (
+        <RouteResults route={route} routes={routes} view={view} buffer={buffer} onBuffer={onBuffer} highlightedIds={highlightedIds} onHighlight={onHighlight} allListings={allListings} allTowns={allTowns} />
+      ) : (
+        <p className="muted distance-prompt">Pick a drive to see how distance changes the result.</p>
+      )}
       <ViewControls layers={layers} onLayers={onLayers} />
       <Legend />
       <AboutData />

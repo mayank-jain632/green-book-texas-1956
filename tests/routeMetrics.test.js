@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { cumulativeMiles, routeView, sliceRoute } from '../src/lib/routeMetrics.js';
+import { cumulativeMiles, routeView, sliceRoute, withRouteFits } from '../src/lib/routeMetrics.js';
 
 const load = (name) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8'));
 const routes = load('routes');
 const listings = load('listings');
 const sundown = load('sundown');
+const projectedListings = withRouteFits(listings, routes);
+const projectedTowns = withRouteFits(sundown, routes);
 
 const parseSummary = () => {
   const [header, ...rows] = readFileSync('data/route_summary.csv', 'utf8').trim().split('\n');
@@ -18,9 +20,11 @@ const parseSummary = () => {
 
 describe('routeView', () => {
   it('matches the Python reference table at the default 10 mile buffer', () => {
-    for (const row of parseSummary()) {
+    const summary = parseSummary();
+    expect(summary).toHaveLength(3);
+    for (const row of summary) {
       const route = routes.find((r) => r.name === row.route);
-      const view = routeView(listings, sundown, route.id, 10);
+      const view = routeView(projectedListings, projectedTowns, route.id, 10);
       expect(view.listings).toHaveLength(Number(row.listings_in_buffer));
       expect(view.towns).toHaveLength(Number(row.sundown_entries_in_buffer));
       expect(view.gap.miles).toBeCloseTo(Number(row.longest_gap_miles), 0);
@@ -28,26 +32,32 @@ describe('routeView', () => {
   });
 
   it('never loses listings when the buffer grows', () => {
-    const small = routeView(listings, sundown, 'houston-orange', 3);
-    const large = routeView(listings, sundown, 'houston-orange', 25);
+    const small = routeView(projectedListings, projectedTowns, 'houston-orange', 3);
+    const large = routeView(projectedListings, projectedTowns, 'houston-orange', 50);
     expect(large.listings.length).toBeGreaterThanOrEqual(small.listings.length);
   });
 
   it('reports no gap when fewer than two listings are in the buffer', () => {
-    const view = routeView(listings, sundown, 'houston-orange', 0);
+    const view = routeView(projectedListings, projectedTowns, 'houston-orange', 0);
     expect(view.gap.miles).toBeNull();
   });
 
   it('sorts flagged towns by position along the route', () => {
-    const { towns } = routeView(listings, sundown, 'houston-orange', 10);
+    const { towns } = routeView(projectedListings, projectedTowns, 'houston-orange', 10);
     const along = towns.map((t) => t.route_fit['houston-orange'][1]);
     expect([...along].sort((a, b) => a - b)).toEqual(along);
   });
 
   it('does not mutate its inputs', () => {
     const before = JSON.stringify(listings);
-    routeView(listings, sundown, 'el-paso-dallas', 10);
+    withRouteFits(listings, routes);
     expect(JSON.stringify(listings)).toBe(before);
+  });
+
+  it('has an off-road distance for every place through the 50 mile setting', () => {
+    for (const place of [...projectedListings, ...projectedTowns]) {
+      for (const route of routes) expect(place.route_fit[route.id]).toHaveLength(2);
+    }
   });
 });
 

@@ -1,11 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { MAX_BUFFER, MIN_BUFFER } from './RouteControls.jsx';
 import { RouteStrip } from './RouteStrip.jsx';
+import { routeView } from '../../lib/routeMetrics.js';
 
 const mi = (n) => `${Math.round(n)} miles`;
 const label = (p) => `${p.name} (${p.city}${p.location_quality === 'address match' ? '' : ', placed at town center'})`;
 
-export function RouteResults({ route, view, buffer, onBuffer, highlightedIds, onHighlight }) {
+export function RouteResults({ route, routes, view, buffer, onBuffer, highlightedIds, onHighlight, allListings, allTowns }) {
   const { gap, listings, towns } = view;
   const approx = gap.miles !== null && [gap.from, gap.to].some((p) => p.location_quality !== 'address match');
   const ref = useRef(null);
@@ -18,6 +19,10 @@ export function RouteResults({ route, view, buffer, onBuffer, highlightedIds, on
     panel.scrollTo({ top, behavior: calm ? 'auto' : 'smooth' });
   }, [route.id]);
   const listingTowns = new Set(listings.map((l) => l.city)).size;
+  const sensitivity = useMemo(() => routes.map((r) => ({
+    route: r,
+    gaps: [5, 10, 25].map((distance) => routeView(allListings, allTowns, r.id, distance).gap.miles),
+  })), [routes, allListings, allTowns]);
 
   return (
     <section ref={ref} aria-labelledby="results-heading" className="control-block results" aria-live="polite">
@@ -28,6 +33,23 @@ export function RouteResults({ route, view, buffer, onBuffer, highlightedIds, on
       </p>
 
       <div className="result-card">
+        <fieldset className="buffer-presets">
+          <legend>How far off the road would a traveler go for a listing?</legend>
+          <div className="segmented-control">
+            {[5, 10, 25].map((distance) => (
+              <label key={distance}>
+                <input type="radio" name="buffer-preset" checked={buffer === distance} onChange={() => onBuffer(distance)} />
+                <span>{distance} miles</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <p className="buffer-explain">A bigger distance counts more listings as reachable and may shrink the longest gap. This is a judgment call, so try different values.</p>
+        <details className="fine-tune">
+          <summary>Fine tune: {buffer} miles</summary>
+          <label htmlFor="buffer">Distance from the road: <output htmlFor="buffer">{buffer} miles</output></label>
+          <input id="buffer" type="range" min={MIN_BUFFER} max={MAX_BUFFER} step={1} value={buffer} onChange={(e) => onBuffer(Number(e.target.value))} />
+        </details>
         <h3>Longest stretch with no Green Book listing within {buffer} miles</h3>
         {gap.miles === null ? (
           <p>Fewer than two Green Book listings are within {buffer} miles of this drive, so no stretch can be measured.</p>
@@ -42,6 +64,21 @@ export function RouteResults({ route, view, buffer, onBuffer, highlightedIds, on
             )}
           </>
         )}
+        <div className="sensitivity">
+          <h3>How the gap changes with distance</h3>
+          <table>
+            <thead><tr><th scope="col">Drive</th><th scope="col">5 mi</th><th scope="col">10 mi</th><th scope="col">25 mi</th></tr></thead>
+            <tbody>
+              {sensitivity.map(({ route: r, gaps }) => (
+                <tr key={r.id} className={r.id === route.id ? 'current-route' : ''}>
+                  <th scope="row">{r.name}</th>
+                  {gaps.map((miles, i) => <td key={i}>{miles === null ? 'None' : Math.round(miles)}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="muted">Miles between consecutive listed places on today&rsquo;s road. These are estimates, not 1956 travel distances.</p>
+        </div>
       </div>
 
       <h3>Green Book listings along the drive</h3>
@@ -68,21 +105,6 @@ export function RouteResults({ route, view, buffer, onBuffer, highlightedIds, on
         research and may not describe 1956.
       </p>
 
-      <details className="advanced">
-        <summary>Change how close counts as nearby</summary>
-        <label htmlFor="buffer">
-          Within <output htmlFor="buffer">{buffer}</output> miles of the road
-        </label>
-        <input
-          id="buffer"
-          type="range"
-          min={MIN_BUFFER}
-          max={MAX_BUFFER}
-          step={1}
-          value={buffer}
-          onChange={(e) => onBuffer(Number(e.target.value))}
-        />
-      </details>
     </section>
   );
 }

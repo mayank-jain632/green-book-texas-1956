@@ -19,13 +19,13 @@ This is a class project, not a publication. The data is imperfect and the app sa
 
 ## The metric, in plain words
 
-For a selected route and a buffer (default 10 miles, adjustable from 1 to 30):
+For a selected route and a buffer (default 10 miles, adjustable from 1 to 50):
 
 - **Listings within the buffer:** Green Book listings whose location is within the buffer distance of the route line.
 - **Sundown entries within the buffer:** database entries (from the 19 in this sample) within the same distance.
 - **Longest stretch with no listed lodging or food within the buffer:** take the listings inside the buffer, sort them by position along the route, and find the largest distance between two consecutive ones. The two listings bracketing that stretch are named. If either is only placed at a town center, the app says the figure is approximate.
 
-Distances are in miles. Each place was projected onto the route line once in Python (`scripts/compute_routes.py`), storing its distance from the line and its position along the line. The browser applies the buffer and finds the gap (`src/lib/routeMetrics.js`). A test checks that the browser numbers equal the Python reference table (`data/route_summary.csv`) at 10 miles.
+Distances are in miles. Python (`scripts/compute_routes.py`) stores each nearby place's distance from the route line and its position along the line. For places outside the original 30 mile cache, the browser calculates the same two values from the cached line, then applies the chosen distance and finds the gap (`src/lib/routeMetrics.js`). A test checks all three browser results against the Python reference table (`data/route_summary.csv`) at 10 miles.
 
 Default results at 10 miles:
 
@@ -34,6 +34,19 @@ Default results at 10 miles:
 | El Paso to Dallas | 635 mi | 26 | 4 | 304 mi (El Paso to Midland, both placed at town centers) |
 | Houston to Dallas | 240 mi | 24 | 2 | 175 mi (Houston to Corsicana) |
 | Houston to Orange | 110 mi | 15 | 5 | 84 mi (Houston to Beaumont) |
+
+<!-- sensitivity table start -->
+## How distance changes the gap
+
+A listing counts when its mapped location is within the stated distance of today's route line. The gap is the longest distance along that line between consecutive counted listings. Town-center locations and modern roads make these figures approximate.
+
+| Drive | 5 miles | 10 miles | 25 miles |
+|---|---:|---:|---:|
+| El Paso to Dallas | 304 mi | 304 mi | 304 mi |
+| Houston to Dallas | 175 mi | 175 mi | 151 mi |
+| Houston to Orange | 84 mi | 84 mi | 77 mi |
+
+<!-- sensitivity table end -->
 
 ## Limitations
 
@@ -74,7 +87,8 @@ cd /tmp/nypl-greenbooks && git sparse-checkout set 1956 geojson
 3. **Sundown entries.** Compiled by hand from individual entry pages, one at a time, following the site's robots.txt (which allows all agents). No bulk scraping. `data/sundown_texas_entries.csv`, placed with `python3 scripts/geocode_sundown.py`.
 4. **Routes.** `python3 scripts/fetch_routes.py` makes one OSRM request per route and caches GeoJSON in `data/routes/`. The app has no runtime dependency on OSRM.
 5. **Projection.** `python3 scripts/compute_routes.py` writes `public/data/*.json` and `data/route_summary.csv`.
-6. **Validation.** `python3 scripts/validate_data.py` checks columns, unique ids, coordinates inside Texas, and that no slur, em dash or en dash appears in any data, source or doc file. It also fails if the app source or app data uses the word "safe". `scripts/textsafety.py` stores its blocklist ROT13-encoded so the repo never holds those words. CI runs all checks.
+6. **Sensitivity table.** `python3 scripts/update_readme_sensitivity.py` writes the 5, 10 and 25 mile table above from the cached route fits. Use `--check` to verify it is current.
+7. **Validation.** `python3 scripts/validate_data.py` checks columns, unique ids, coordinates inside Texas, and that no slur, em dash or en dash appears in any data, source or doc file. It also fails if the app source or app data uses the word "safe". `scripts/textsafety.py` stores its blocklist ROT13-encoded so the repo never holds those words. CI runs all checks.
 
 ## Sources and credits
 

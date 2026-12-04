@@ -48,6 +48,25 @@ legend { font: 600 var(--text-sm) var(--font-ui); padding: 0; margin-bottom: var
 .result-card { border: 2px solid var(--c-ink); background: #fbf9f3; padding: var(--space-3); margin: var(--space-3) 0; }
 .result-card h3 { margin-bottom: var(--space-2); }
 .result-brackets { font-weight: 600; margin-top: var(--space-2); }
+.buffer-presets { margin: 0 0 var(--space-2); }
+.buffer-presets legend { color: var(--c-ink); font-weight: 600; }
+.segmented-control { display: flex; flex-wrap: wrap; gap: 0; }
+.segmented-control label { position: relative; flex: 1 1 auto; cursor: pointer; }
+.segmented-control input { position: absolute; opacity: 0; }
+.segmented-control span { display: block; border: 1px solid var(--c-ink); background: var(--c-paper); padding: var(--space-1) var(--space-2); text-align: center; font: 600 var(--text-sm) var(--font-ui); }
+.segmented-control label + label span { border-left: 0; }
+.segmented-control input:checked + span { background: var(--c-green); color: white; }
+.segmented-control input:focus-visible + span { outline: 3px solid var(--c-focus); outline-offset: 2px; z-index: 2; position: relative; }
+.buffer-explain { font: 400 var(--text-sm) var(--font-ui); margin-bottom: var(--space-2); }
+.fine-tune { margin-bottom: var(--space-3); font: 400 var(--text-sm) var(--font-ui); }
+.fine-tune label { display: block; margin: var(--space-2) 0; }
+.fine-tune input { width: 100%; accent-color: var(--c-green); }
+.sensitivity { margin-top: var(--space-4); border-top: 1px solid var(--c-rule); padding-top: var(--space-2); font: 400 0.78rem var(--font-ui); }
+.sensitivity table { width: 100%; border-collapse: collapse; }
+.sensitivity th, .sensitivity td { padding: var(--space-1); border-bottom: 1px solid var(--c-rule); text-align: right; }
+.sensitivity th:first-child { text-align: left; }
+.sensitivity .current-route { background: var(--c-paper-deep); }
+.distance-prompt { margin: var(--space-3) 0; }
 .route-strip { margin: var(--space-3) 0; font-family: var(--font-ui); font-size: var(--text-sm); }
 .route-strip figcaption { font-weight: 600; margin-bottom: var(--space-2); }
 .route-strip-track { position: relative; height: 4.1rem; margin: 0 0.5rem; }
