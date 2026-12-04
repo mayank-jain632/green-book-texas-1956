@@ -11,8 +11,9 @@ test('exported drive PNG keeps marker fills, rings, outlines, and counts', async
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue to the map' }).click();
-  await page.getByLabel(/Houston to Orange/).check();
-  await expect(page.locator('.result-card .big-number')).toHaveText('84 miles');
+  await page.getByLabel(/El Paso to Dallas/).check();
+  await page.getByLabel('25 miles', { exact: true }).check();
+  await expect(page.locator('.result-card .big-number')).toHaveText('304 miles');
   await expect(page.locator('.leaflet-tile-loaded').first()).toBeVisible();
 
   const positions = await page.evaluate(() => {
