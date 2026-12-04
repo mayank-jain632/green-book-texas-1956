@@ -1,32 +1,26 @@
+import { useEffect, useRef, useState } from 'react';
+import { groupStripStops } from '../../lib/stripGroups.js';
+
 const position = (place, route) => place.route_fit[route.id][1];
 const percent = (miles, total) => `${Math.max(0, Math.min(100, (miles / total) * 100))}%`;
 const placeName = (place) => place.name ?? place.place;
-const kindFor = (stop) => stop.kind.startsWith('Sundown') ? stop.place.status_label : 'listing';
-
-function groupNearbyStops(stops, route) {
-  const groups = [];
-  const nearbyMiles = route.length_miles * 0.02;
-  for (const kind of ['listing', 'Surely', 'Probable', 'Possible']) {
-    for (const stop of stops.filter((item) => kindFor(item) === kind)) {
-      const last = groups.at(-1);
-      if (last && kindFor(last[0]) === kind &&
-          position(stop.place, route) - position(last[0].place, route) <= nearbyMiles) {
-        last.push(stop);
-      } else {
-        groups.push([stop]);
-      }
-    }
-  }
-  return groups.sort((a, b) => position(a[0].place, route) - position(b[0].place, route));
-}
 
 export function RouteStrip({ route, view, highlightedIds, onHighlight }) {
   const { listings, towns, gap } = view;
+  const trackRef = useRef(null);
+  const [trackWidth, setTrackWidth] = useState(320);
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => setTrackWidth(track.clientWidth || 320));
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, []);
   const stops = [
-    ...listings.map((place) => ({ place, kind: 'Green Book listing' })),
-    ...towns.map((place) => ({ place, kind: `Sundown entry: ${place.status_label}` })),
-  ].sort((a, b) => position(a.place, route) - position(b.place, route));
-  const groupedStops = groupNearbyStops(stops, route);
+    ...listings.map((place) => ({ place, type: 'listing', kind: 'Green Book listing', mile: position(place, route) })),
+    ...towns.map((place) => ({ place, type: 'town', kind: `Sundown entry: ${place.status_label}`, mile: position(place, route) })),
+  ].sort((a, b) => a.mile - b.mile);
+  const groupedStops = groupStripStops(stops, route.length_miles, trackWidth);
   const from = position(gap.from, route);
   const to = position(gap.to, route);
 
@@ -37,31 +31,37 @@ export function RouteStrip({ route, view, highlightedIds, onHighlight }) {
         <span><i className="era-key-listing" aria-hidden="true" /> 1956 Green Book listings</span>
         <span><i className="era-key-town" aria-hidden="true" /> Later sundown town research</span>
       </div>
-      <div className="route-strip-track" role="group" aria-label={`Stops along ${route.name}, from ${route.origin} to ${route.destination}`}>
+      <div ref={trackRef} className="route-strip-track" role="group" aria-label={`Stops along ${route.name}, from ${route.origin} to ${route.destination}`}>
         <div className="route-strip-line" aria-hidden="true" />
         <div className="route-strip-gap" style={{ left: percent(from, route.length_miles), width: percent(to - from, route.length_miles) }} aria-hidden="true">
           <span>{Math.round(gap.miles)} mi</span>
         </div>
         {groupedStops.map((members) => {
-          const { place, kind } = members[0];
-          const isTown = kind.startsWith('Sundown');
+          const { place, kind, type } = members[0];
+          const isTown = type === 'town';
           const ids = members.map((stop) => stop.place.id);
           const selected = ids.some((id) => highlightedIds.includes(id));
-          const names = members.map((stop) => placeName(stop.place)).join(', ');
-          const miles = members.reduce((sum, stop) => sum + position(stop.place, route), 0) / members.length;
+          const names = members.map((stop) => `${placeName(stop.place)} (${stop.place.city || stop.place.place}, ${stop.kind})`).join('; ');
+          const miles = members.reduce((sum, stop) => sum + stop.mile, 0) / members.length;
+          const cities = [...new Set(members.map((stop) => stop.place.city || stop.place.place))];
+          const caption = members.length === 1 ? `${placeName(place)} (${kind})` :
+            `${members.length} ${isTown ? 'sundown entries' : 'listings'} ${cities.length === 1 ? `near ${cities[0]}` : `near mile ${Math.round(miles)}`}`;
+          const edge = miles / route.length_miles < 0.2 ? ' is-start' : miles / route.length_miles > 0.8 ? ' is-end' : '';
           return (
             <button
               key={ids.join('-')}
               type="button"
-              className={`strip-stop ${isTown ? `strip-town ${place.status_label.toLowerCase()}` : 'strip-listing'}${members.length > 1 ? ' strip-group' : ''}${selected ? ' is-highlighted' : ''}`}
+              className={`strip-stop ${isTown ? `strip-town ${members.length > 1 ? 'mixed' : place.status_label.toLowerCase()}` : 'strip-listing'}${members.length > 1 ? ' strip-group' : ''}${selected ? ' is-highlighted' : ''}${edge}`}
               style={{ left: percent(miles, route.length_miles) }}
-              aria-label={`${members.length > 1 ? `${members.length} nearby places: ` : ''}${names}, ${kind}, about ${Math.round(miles)} miles from ${route.origin}`}
-              title={`${names} (${kind})`}
+              aria-label={`${caption}, about ${Math.round(miles)} miles from ${route.origin}. ${names}`}
               onMouseEnter={() => onHighlight(ids)}
               onMouseLeave={() => onHighlight([])}
               onFocus={() => onHighlight(ids)}
               onBlur={() => onHighlight([])}
-            >{members.length > 1 && <span>{members.length}</span>}</button>
+            >
+              {members.length > 1 && <span>{members.length}</span>}
+              <span className="strip-tooltip" role="tooltip"><strong>{caption}</strong><br />{names}</span>
+            </button>
           );
         })}
       </div>
