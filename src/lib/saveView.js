@@ -1,6 +1,22 @@
 const PAPER = '#f2efe6';
 const INK = '#1d1a16';
 
+function wrapText(ctx, text, maxWidth) {
+  const lines = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
 export async function saveViewImage() {
   const map = document.querySelector('.map-area');
   const result = document.querySelector('.result-card');
@@ -12,13 +28,19 @@ export async function saveViewImage() {
   const resultImage = result ? await toCanvas(result, options) : null;
   const padding = 40;
   const gutter = 24;
-  const footer = 116;
   const width = mapImage.width + (resultImage ? resultImage.width + gutter : 0) + padding * 2;
-  const height = Math.max(mapImage.height, resultImage?.height || 0) + padding * 2 + footer;
   const canvas = document.createElement('canvas');
   canvas.width = width;
+  let ctx = canvas.getContext('2d');
+  ctx.font = '18px sans-serif';
+  const footerLines = [
+    'Limits: locations are approximate; drives use today\'s roads; the listing and town samples are incomplete.',
+    'Map data: OpenStreetMap contributors. Tiles: OpenStreetMap France. State outlines: U.S. Census Bureau. Listings: NYPL. Town entries: Tougaloo College.',
+  ].flatMap((line) => wrapText(ctx, line, width - padding * 2));
+  const footer = 56 + footerLines.length * 28;
+  const height = Math.max(mapImage.height, resultImage?.height || 0) + padding * 2 + footer;
   canvas.height = height;
-  const ctx = canvas.getContext('2d');
+  ctx = canvas.getContext('2d');
   ctx.fillStyle = PAPER;
   ctx.fillRect(0, 0, width, height);
   ctx.drawImage(mapImage, padding, padding);
@@ -28,8 +50,7 @@ export async function saveViewImage() {
   const y = height - footer + 20;
   ctx.fillText('What a Traveler Could Know, Texas, Fall 1956', padding, y);
   ctx.font = '18px sans-serif';
-  ctx.fillText('Limits: locations are approximate; drives use today\'s roads; the listing and town samples are incomplete.', padding, y + 32);
-  ctx.fillText('Map data: OpenStreetMap contributors. Tiles: OpenStreetMap France. Listings: NYPL. Town entries: Tougaloo College.', padding, y + 62);
+  footerLines.forEach((line, index) => ctx.fillText(line, padding, y + 32 + index * 28));
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('The image could not be created.');

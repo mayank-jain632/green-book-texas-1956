@@ -135,7 +135,10 @@ summary { cursor: pointer; font: 600 var(--text-sm) var(--font-ui); padding: var
 .muted { font: 400 var(--text-sm) var(--font-ui); }
 
 .content-note {
+  width: min(34rem, calc(100vw - 2rem));
   max-width: 34rem;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
   background: var(--c-paper);
   color: var(--c-ink);
   border: 3px double var(--c-ink);

@@ -50,6 +50,14 @@ it('shares selected drive, distance, and layer choice in the URL', async () => {
     input.closest('label').textContent.includes('Only what later research'));
   await act(async () => research.click());
   expect(window.location.hash).toContain('layers=research');
+  const copiedHash = window.location.hash;
+  await act(async () => root.unmount());
+  root = createRoot(host);
+  window.history.replaceState(null, '', copiedHash);
+  await act(async () => root.render(<App />));
+  expect([...host.querySelectorAll('input[name="route"]')].find((input) => input.checked).closest('label').textContent).toContain('Houston to Orange');
+  expect([...host.querySelectorAll('input[name="buffer-preset"]')].find((input) => input.checked).closest('label').textContent).toContain('25 miles');
+  expect([...host.querySelectorAll('input[name="view"]')].find((input) => input.checked).closest('label').textContent).toContain('Only what later research');
 });
 
 it('opens the About panel from the persistent limits button', async () => {
