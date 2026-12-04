@@ -200,7 +200,7 @@ export function TexasMap({ listings, towns, showListings, showTowns, route, view
       {gapLines.second && (
         <Polyline
           positions={gapLines.second}
-          pathOptions={{ color: '#d7975e', weight: 7, opacity: 0.9, dashArray: '2 10', lineCap: 'round' }}
+          pathOptions={{ color: '#d7975e', weight: 4, opacity: 0.9, dashArray: '10 8', lineCap: 'butt' }}
           interactive={false}
         />
       )}

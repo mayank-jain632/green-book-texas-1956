@@ -16,8 +16,9 @@
   z-index: 600;
   right: var(--space-3);
   bottom: 2.5rem;
-  width: min(15rem, calc(100% - 2rem));
-  max-height: min(46dvh, 20rem);
+  width: min(18rem, calc(100% - 2rem));
+  max-height: calc(100% - 3.5rem);
+  box-sizing: border-box;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
@@ -36,9 +37,9 @@
 .map-legend .muted { margin: var(--space-2) 0 0; font-size: 0.7rem; }
 .legend-gap { display: flex; align-items: center; gap: var(--space-2); }
 .legend-gap span { display: inline-block; width: 1.5rem; border-top: 5px dotted var(--c-gap); }
-.legend-second-gap span { border-top-color: #d7975e; }
+.legend-second-gap span { border-top: 3px dashed #d7975e; }
 @media (max-width: 52rem) {
-  .map-legend { max-height: 38dvh; right: var(--space-2); }
+  .map-legend { right: var(--space-2); }
 }
 @media (max-width: 40rem) {
   .map-legend { max-height: min(30dvh, 14rem); }

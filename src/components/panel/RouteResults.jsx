@@ -3,6 +3,7 @@ import { MAX_BUFFER, MIN_BUFFER } from './RouteControls.jsx';
 import { RouteStrip } from './RouteStrip.jsx';
 import { routeView } from '../../lib/routeMetrics.js';
 import { sensitivityFinding } from '../../lib/sensitivityFinding.js';
+import { intermediateTownSentence } from '../../lib/intermediateTowns.js';
 
 const mi = (n) => `${Math.round(n)} miles`;
 const townSummary = (from, to) => {
@@ -71,13 +72,13 @@ export function RouteResults({ route, routes, view, buffer, onBuffer, highlighte
         ) : (
           <>
             <p className="big-number">{mi(gap.miles)}</p>
+            <p className="result-brackets">{townSummary(gap.from, gap.to)}</p>
             {secondGap.miles !== null && (
               <p className="second-gap-note">
-                The next-longest stretch is {mi(secondGap.miles)}, {secondGap.from.city} to {secondGap.to.city}.
-                Across this drive, {listingTowns} {listingTowns === 1 ? 'town has' : 'towns have'} Green Book listings within {buffer} miles.
+                The next-longest stretch is {mi(secondGap.miles)}, {secondGap.from.city} to {secondGap.to.city}.{' '}
+                {intermediateTownSentence(route, listings, buffer)}
               </p>
             )}
-            <p className="result-brackets">{townSummary(gap.from, gap.to)}</p>
             <p>Distance along today&rsquo;s road between these two listed places, shown by the dotted orange line.</p>
             <RouteStrip route={route} view={view} highlightedIds={highlightedIds} onHighlight={onHighlight} />
             {approx && (

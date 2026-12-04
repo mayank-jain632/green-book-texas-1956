@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { cityBadgeOffsets } from '../src/lib/cityBadgeOffsets.js';
+import { cityBadgeLeader, cityBadgeOffsets } from '../src/lib/cityBadgeOffsets.js';
 import { clusterPlaces } from '../src/lib/clusterPlaces.js';
 import { splitByQuality } from '../src/lib/groupListings.js';
 
@@ -18,6 +18,15 @@ it('keeps the Midland address dot separate from its town-center badge', () => {
   const dot = project(clusters[0]);
   expect(offset).not.toEqual({ x: 0, y: 0 });
   expect(Math.hypot(badge.x + offset.x - dot.x, badge.y + offset.y - dot.y)).toBeGreaterThanOrEqual(34);
+});
+
+it('draws a leader from the true town center to the shifted badge', () => {
+  const group = { lat: 31.9, lon: -102.1 };
+  const project = () => ({ x: 100, y: 200 });
+  const unproject = ({ x, y }) => [y / 10, x / 10];
+  expect(cityBadgeLeader(group, { x: 42, y: -10 }, project, unproject))
+    .toEqual([[31.9, -102.1], [19, 14.2]]);
+  expect(cityBadgeLeader(group, { x: 0, y: 0 }, project, unproject)).toBeNull();
 });
 
 it('checks every town with both location qualities at phone and desktop scales', () => {

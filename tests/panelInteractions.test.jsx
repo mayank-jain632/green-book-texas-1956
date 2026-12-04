@@ -51,7 +51,8 @@ it('updates the result when a drive and distance are selected', async () => {
   await act(async () => drive.click());
   expect(host.querySelector('.big-number').textContent).toBe('84 miles');
   expect(host.querySelector('.second-gap-note').textContent).toContain('23 miles, Beaumont to Orange');
-  expect(host.querySelector('.second-gap-note').textContent).toContain('3 towns have Green Book listings within 10 miles');
+  expect(host.querySelector('.second-gap-note').textContent).toContain('1 town has Green Book listings within 10 miles of the drive: Beaumont');
+  expect(host.querySelector('.big-number').nextElementSibling.classList.contains('result-brackets')).toBe(true);
   expect(host.querySelector('.route-strip-second-gap')).not.toBeNull();
   expect(host.querySelector('.result-brackets').textContent).toMatch(/^From Houston to Beaumont/);
   expect(host.querySelector('.result-brackets').textContent).not.toContain('Hotel');
@@ -64,6 +65,7 @@ it('updates the result when a drive and distance are selected', async () => {
   await act(async () => preset.click());
   expect(host.querySelector('.big-number').textContent).toBe('77 miles');
   expect(host.querySelector('.second-gap-note').textContent).toContain('21 miles, Port Arthur to Orange');
+  expect(host.querySelector('.second-gap-note').textContent).toContain('2 towns have Green Book listings within 25 miles of the drive: Port Arthur and Beaumont');
   expect(host.textContent).toContain('within 25 miles');
 });
 

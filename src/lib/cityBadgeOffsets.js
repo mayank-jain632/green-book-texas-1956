@@ -25,3 +25,13 @@ export function cityBadgeOffsets(groups, placedClusters, project, size) {
     return { x: 0, y: 0 };
   });
 }
+
+/** Geographic endpoints for a screen-space leader from the true town center to its shifted badge. */
+export function cityBadgeLeader(group, offset, project, unproject) {
+  if (offset.x === 0 && offset.y === 0) return null;
+  const center = project(group);
+  return [
+    [group.lat, group.lon],
+    unproject({ x: center.x + offset.x, y: center.y + offset.y }),
+  ];
+}

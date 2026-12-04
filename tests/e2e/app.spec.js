@@ -42,14 +42,30 @@ test('second gap appears on the strip and map while Midland markers remain separ
   await page.getByLabel(/El Paso to Dallas/).check();
   await expect(page.locator('.second-gap-note')).toContainText('298 miles, Midland to Fort Worth');
   await expect(page.locator('.route-strip-second-gap')).toBeVisible();
-  await expect(page.locator('.leaflet-overlay-pane path[stroke="#d7975e"]')).toHaveCount(1);
+  const nextLine = page.locator('.leaflet-overlay-pane path[stroke="#d7975e"]');
+  await expect(nextLine).toHaveCount(1);
+  await expect(nextLine).toHaveAttribute('stroke-width', '4');
+  await expect(nextLine).toHaveAttribute('stroke-dasharray', '10 8');
   const badge = page.locator('.leaflet-marker-icon[title="1 Green Book listings in Midland, approximate (city)"]');
   const dot = page.locator('.leaflet-marker-icon[title*="King Sandwich Restaurant, Midland"]');
   const [badgeBox, dotBox] = await Promise.all([badge.boundingBox(), dot.boundingBox()]);
   const badgeCenter = { x: badgeBox.x + badgeBox.width / 2, y: badgeBox.y + badgeBox.height / 2 };
   const dotCenter = { x: dotBox.x + dotBox.width / 2, y: dotBox.y + dotBox.height / 2 };
   expect(Math.hypot(badgeCenter.x - dotCenter.x, badgeCenter.y - dotCenter.y)).toBeGreaterThanOrEqual(34);
+  await expect(page.locator('.leaflet-overlay-pane path[stroke="#1f5d3a"][stroke-width="2"]').first()).toBeVisible();
 });
+
+for (const [width, height] of [[1440, 900], [768, 1024]]) {
+  test(`open map key fits at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openApp(page);
+    const key = page.locator('.map-legend');
+    if (!(await key.evaluate((element) => element.open))) await key.locator('summary').click();
+    await expect(key).toHaveAttribute('open', '');
+    const dimensions = await key.evaluate((element) => ({ client: element.clientHeight, scroll: element.scrollHeight }));
+    expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client + 1);
+  });
+}
 
 test('map key can be collapsed and remembers that choice', async ({ page }) => {
   await openApp(page);

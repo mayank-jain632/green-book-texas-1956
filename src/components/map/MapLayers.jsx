@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Marker, Popup, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { Marker, Polyline, Popup, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import { cityGroupIcon, clusterIcon, listingIcon, neutralTownIcon, townIcon } from './markerIcons.js';
 import { CityGroupPopup, ListingPopup } from '../popups/ListingPopup.jsx';
 import { TownPopup } from '../popups/TownPopup.jsx';
 import { clusterPlaces } from '../../lib/clusterPlaces.js';
-import { cityBadgeOffsets } from '../../lib/cityBadgeOffsets.js';
+import { cityBadgeLeader, cityBadgeOffsets } from '../../lib/cityBadgeOffsets.js';
 
 const DIMMED = 0.35;
 const opacityFor = (isActive) => (isActive ? 1 : DIMMED);
@@ -94,8 +94,20 @@ export function ListingMarkers({ placed, groups, activeIds, highlightedIds, onHi
   const map = useMap();
   const clusters = useClusters(placed);
   const offsets = cityBadgeOffsets(groups, clusters, (place) => map.latLngToContainerPoint([place.lat, place.lon]), map.getSize());
+  const leaders = groups.map((group, index) => {
+    const positions = cityBadgeLeader(
+      group,
+      offsets[index],
+      (place) => map.latLngToContainerPoint([place.lat, place.lon]),
+      (point) => map.containerPointToLatLng([point.x, point.y]),
+    );
+    return positions && { city: group.city, positions };
+  }).filter(Boolean);
   return (
     <>
+      {leaders.map((leader) => (
+        <Polyline key={`badge-leader-${leader.city}`} positions={leader.positions} pathOptions={{ color: '#1f5d3a', weight: 2, opacity: 0.9 }} interactive={false} />
+      ))}
       {clusters.map((cluster) => cluster.members.length === 1 ? (
         <HighlightMarker
           key={cluster.members[0].id}
