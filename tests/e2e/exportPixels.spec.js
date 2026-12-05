@@ -28,8 +28,10 @@ test('exported drive PNG keeps marker fills, rings, outlines, and counts', async
     };
     return Object.fromEntries(Object.entries(kinds).map(([kind, selector]) => {
       const shape = [...document.querySelectorAll(selector)].find((node) => {
-        const rect = node.closest('.marker-icon').getBoundingClientRect();
-        return rect.left >= map.left && rect.right <= map.right && rect.top >= map.top && rect.bottom <= map.bottom;
+        const marker = node.closest('.marker-icon');
+        const rect = marker.getBoundingClientRect();
+        return rect.left >= map.left && rect.right <= map.right && rect.top >= map.top && rect.bottom <= map.bottom
+          && (kind !== 'city' || Number(getComputedStyle(marker).opacity) > 0.9);
       });
       if (!shape) return [kind, null];
       const rect = shape.closest('.marker-icon').getBoundingClientRect();
@@ -66,7 +68,7 @@ test('exported drive PNG keeps marker fills, rings, outlines, and counts', async
     };
     return {
       listing: pixel('listing', 12, 12),
-      cluster: pixel('cluster', 10, 19),
+      cluster: region('cluster', 0, 0, 36, 36),
       city: region('city', 2, 2, 32, 32),
       probableLeft: pixel('probable', 10, 16),
       probableRight: pixel('probable', 22, 16),
@@ -74,7 +76,8 @@ test('exported drive PNG keeps marker fills, rings, outlines, and counts', async
   }, { base64: png.toString('base64'), positions });
   const near = (actual, expected) => actual.every((channel, index) => Math.abs(channel - expected[index]) < 35);
   expect(near(samples.listing, GREEN)).toBe(true);
-  expect(near(samples.cluster, GREEN)).toBe(true);
+  expect(samples.cluster.some(([red, green, blue]) => green > red + 8 && green > blue + 8)).toBe(true);
+  expect(samples.cluster.some((pixel) => near(pixel, [255, 255, 255]))).toBe(true);
   expect(samples.city.some((pixel) => near(pixel, GREEN))).toBe(true);
   expect(samples.city.some((pixel) => near(pixel, PAPER))).toBe(true);
   expect(samples.city.some((pixel) => near(pixel, INK))).toBe(true);

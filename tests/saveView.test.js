@@ -42,14 +42,14 @@ it('closes overlays during capture, restores them, and requests the full result 
   let popupOpen = true;
   let tooltipOpen = true;
   const layer = {
-    isPopupOpen: () => popupOpen,
-    isTooltipOpen: () => tooltipOpen,
+    getPopup: () => ({ isOpen: () => popupOpen }),
+    getTooltip: () => ({ isOpen: () => tooltipOpen }),
     closePopup: () => { popupOpen = false; },
     closeTooltip: () => { tooltipOpen = false; },
     openPopup: () => { popupOpen = true; },
     openTooltip: () => { tooltipOpen = true; },
   };
-  document.querySelector('.texas-map').travelMap = { eachLayer: (visit) => visit(layer) };
+  document.querySelector('.texas-map').travelMap = { eachLayer: (visit) => { visit(layer); visit({ getPopup: () => undefined }); } };
   toCanvas.mockImplementation(async (node) => {
     expect(popupOpen).toBe(false);
     expect(tooltipOpen).toBe(false);

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "test": "playwright test",
     "build": "vite build && mkdir -p dist/data/routes && cp data/routes/*.geojson dist/data/routes/",
     "build:overview": "node scripts/build_state_overview.mjs",
     "preview": "vite preview --host 127.0.0.1",

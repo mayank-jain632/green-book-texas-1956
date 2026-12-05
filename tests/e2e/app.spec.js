@@ -106,6 +106,8 @@ test('phone popup heading clears controls and hides marker tooltips', async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await openApp(page);
   await page.getByLabel(/Houston to Orange/).check();
+  await expect(page.locator('.result-card .big-number')).toHaveText('84 miles');
+  await page.waitForTimeout(700);
   await page.locator('.texas-map').evaluate((container) => {
     container.travelMap.setView([30.13, -94.02], 12, { animate: false });
   });

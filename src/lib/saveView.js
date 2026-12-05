@@ -22,11 +22,11 @@ function closeMapOverlays() {
   if (!map) return () => {};
   const open = [];
   map.eachLayer((layer) => {
-    if (layer.isPopupOpen?.()) {
+    if (layer.getPopup?.()?.isOpen()) {
       open.push([layer, 'Popup']);
       layer.closePopup();
     }
-    if (layer.isTooltipOpen?.()) {
+    if (layer.getTooltip?.()?.isOpen()) {
       open.push([layer, 'Tooltip']);
       layer.closeTooltip();
     }
