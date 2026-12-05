@@ -15,6 +15,19 @@ test('shows the content note before the map', async ({ page }) => {
   await expect(page.getByText('racial violence and exclusion')).toBeVisible();
 });
 
+test('background opens first, collapses for a drive, and sources remain linked', async ({ page }) => {
+  await openApp(page);
+  const background = page.locator('details.background');
+  await expect(background).toHaveAttribute('open', '');
+  await expect(background.getByText(/Victor H. Green, a Harlem postal carrier/)).toBeVisible();
+  await page.getByLabel(/Houston to Orange/).check();
+  await expect(background).not.toHaveAttribute('open', '');
+  await background.locator('summary').click();
+  await expect(background.getByText(/Gaps on this map show where the Green Book listed nothing/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sources' })).toBeVisible();
+  await expect(page.locator('.sources a[href*="digitalcollections.nypl.org"]')).toHaveCount(1);
+});
+
 test('route selection reports the longest gap with both bracketing listings', async ({ page }) => {
   await openApp(page);
   await page.getByLabel(/Houston to Orange/).check();

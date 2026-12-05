@@ -17,7 +17,7 @@ export function TownPopup({ town }) {
         <dd>{town.ordinance_label}</dd>
         <dt>Sign</dt>
         <dd>{town.sign_label}</dd>
-        <dt>Evidence period as stated</dt>
+        <dt>Evidence period and dating note</dt>
         <dd>{town.evidence_period}</dd>
         <dt>Documentary source cited</dt>
         <dd>{town.documentary_source_cited}</dd>

@@ -1,6 +1,6 @@
 # Independent verification, Fall 1956 Texas
 
-I began with the [NYPL source repository](https://github.com/NYPL-publicdomain/greenbooks), the [1956 PDF](https://upload.wikimedia.org/wikipedia/commons/f/fd/The_Negro_Travelers%27_Green_Book_1956.pdf), and individual [Tougaloo entries](https://justice.tougaloo.edu/). I read the app files only after creating a source-text inventory. I could not render the NYPL page images or a PDF page screenshot in this environment: direct NYPL images, the NYPL item, the Wikimedia PDF screenshot tool, and a separate source clone failed. Thus the inventory below is from the PDF's extracted text, checked against NYPL raw OCR where available, and **is not a page-image transcription**.
+I began with the [NYPL source repository](https://github.com/NYPL-publicdomain/greenbooks), the [1956 PDF](https://upload.wikimedia.org/wikipedia/commons/f/fd/The_Negro_Travelers%27_Green_Book_1956.pdf), and individual [Tougaloo entries](https://justice.tougaloo.edu/). I read the app files only after creating a source-text inventory. I could not render the NYPL page images or a PDF page screenshot in this environment, so my original inventory came from extracted PDF text and NYPL OCR. A second review on 2026-12-05 compared the printed page images (cover and printed pages 60 to 63) against all 98 entries. The page-image findings below are from that second review, not from my original independent audit.
 
 The source PDF's printed Texas pages 60 to 63 correspond to these app page image IDs: [60, 5206271](https://images.nypl.org/index.php?id=5206271&t=w), [61, 5206272](https://images.nypl.org/index.php?id=5206272&t=w), [62, 5206273](https://images.nypl.org/index.php?id=5206273&t=w), [63, 5206274](https://images.nypl.org/index.php?id=5206274&t=w). The PDF page links are [60](https://upload.wikimedia.org/wikipedia/commons/f/fd/The_Negro_Travelers%27_Green_Book_1956.pdf#page=62), [61](https://upload.wikimedia.org/wikipedia/commons/f/fd/The_Negro_Travelers%27_Green_Book_1956.pdf#page=63), [62](https://upload.wikimedia.org/wikipedia/commons/f/fd/The_Negro_Travelers%27_Green_Book_1956.pdf#page=64), and [63](https://upload.wikimedia.org/wikipedia/commons/f/fd/The_Negro_Travelers%27_Green_Book_1956.pdf#page=65).
 
@@ -8,11 +8,11 @@ The source PDF's printed Texas pages 60 to 63 correspond to these app page image
 
 | Check | Result | Evidence and limit |
 | --- | --- | --- |
-| A1. Every Texas entry from page images | **Unverified** | The PDF text has 98 entries under 24 town headings, transcribed below. The page images were inaccessible, so ambiguous print cannot be resolved. |
-| A2. Missing and extra CSV entries | **Pass against PDF text, unverified against images** | The CSV has 98 rows in the same order. No missing or extra row; no address difference in the extracted text. Nine rows have a town or name text difference described below. |
-| A3. Headline listing gaps | **Pass against PDF text** | No Texas heading lies between El Paso and Midland. Along the Houston to Dallas geometry, the next included Texas towns are Corsicana at 5 and 10 miles, and Mexia at 25 miles. The PDF text has no other intervening Texas heading. |
+| A1. Every Texas entry from page images | **Pass after second review** | The cover and printed pages 60 to 63 were checked against all 98 entries in 24 town headings. |
+| A2. Missing and extra CSV entries | **Pass after second review** | The CSV has 98 rows in the same order, with no missing or extra entry or address difference. The normalized spellings are recorded below. |
+| A3. Headline listing gaps | **Pass against printed pages** | No Texas heading lies between El Paso and Midland. Along the Houston to Dallas geometry, the next included Texas towns are Corsicana at 5 and 10 miles, and Mexia at 25 miles. No other intervening Texas heading was found on the printed pages. |
 | B1. Tougaloo URLs and status, ordinance, sign labels | **Pass** | All 19 entry URLs loaded. The entry's own three labels match app data, allowing curly versus straight apostrophes in Don't Know. |
-| B2. Evidence periods and summaries | **Qualified pass, two resolved period issues** | The summaries fairly paraphrase the pages reviewed. Alba now displays the source's Year of Greatest Interest value, and Grand Saline now uses the source's own timing phrase. These are different source fields, as noted below. |
+| B2. Evidence periods and summaries | **Qualified pass, two resolved period issues** | The summaries fairly paraphrase the pages reviewed. Alba displays the source's Year of Greatest Interest value, and Grand Saline's date note attributes uncertainty to the entry's anonymous commenter. These are different source fields, as noted below. |
 | B3. Slurs in app text | **Pass for tested text** | The project validator passed and an independent scan of src, public/data, and data found zero flagged files. The source pages themselves contain quoted slurs, which are not reproduced here. |
 | C. Independent gap calculation | **Conditional pass** | A separate haversine and segment projection calculation using the cached route geometries reproduced every app table value. It reused the app's geocoded coordinates, which were not independently re-geocoded. |
 
@@ -20,7 +20,7 @@ The source PDF's printed Texas pages 60 to 63 correspond to these app page image
 
 ### Green Book text differences, all nine rows
 
-These compare the PDF's extracted text to the CSV. They are **not proven print mismatches** without the page image. All nine are on printed page 61, image ID 5206272. The extracted addresses and CSV addresses match for these rows.
+These compare the PDF's extracted text to the CSV. The second review confirmed that all 98 listings correspond to the CSV. All nine text differences below are on printed page 61, image ID 5206272. The extracted addresses and CSV addresses match for these rows.
 
 | CSV row | Source page image | PDF extracted town and name | App town and name |
 | ---: | --- | --- | --- |
@@ -36,7 +36,7 @@ These compare the PDF's extracted text to the CSV. They are **not proven print m
 
 The seven Corpus Christie rows include the Avalon name and Horace Crecy’s apostrophe differences. The other two rows concern the Tears apostrophe and Triple A quotation marks. The NYPL raw OCR itself is noisy for this page.
 
-**Resolution:** The existing Green Book names were retained. The extracted text reads "Avalon Restauranut" and "Hourist Home," but the independent audit could not inspect the page images to decide whether they are print typos or OCR errors. [DATA_NOTES.md](DATA_NOTES.md) now states the normalization policy and this uncertainty. No Green Book row was changed.
+**Resolution:** The existing Green Book names were retained. The second review confirmed that "Avalon Restauranut," "Hourist Home," and "Corpus Christie" are printed typos. [DATA_NOTES.md](DATA_NOTES.md) records the normalized forms. No Green Book row was changed.
 
 ### Tougaloo checks by entry
 
@@ -61,12 +61,12 @@ The status, ordinance, and sign columns give the source page wording. Typographi
 | [Highland Park](https://justice.tougaloo.edu/sundowntown/highland-park-tx/) | Surely | Don't Know | Don’t Know | 1913 to 2003; Supported by comment | Fair |
 | [Sunnyvale](https://justice.tougaloo.edu/sundowntown/sunnyvale-tx/) | Surely | Don't Know | Don’t Know | 1953 to the 1980s court case; Challenge began 1987 | Fair |
 | [Everman](https://justice.tougaloo.edu/sundowntown/everman-tx/) | Possible | Don't Know | Perhaps, Some Oral Evidence | not stated; No dated incident | Fair |
-| [Grand Saline](https://justice.tougaloo.edu/sundowntown/grand-saline-tx/) | Surely | Don't Know | Perhaps, Some Oral Evidence | Sometime during or after Reconstruction (I was unable to do better than that); source wording used | Fair |
+| [Grand Saline](https://justice.tougaloo.edu/sundowntown/grand-saline-tx/) | Surely | Don't Know | Perhaps, Some Oral Evidence | During or after Reconstruction; anonymous 2006 commenter could not date it more precisely | Fair |
 | [Pasadena](https://justice.tougaloo.edu/sundowntown/pasadena-tx/) | Possible | Don't Know | Perhaps, Some Oral Evidence | 1966 to 1969, recalled in 2007; Supported by comment | Fair |
 
 - [Alba's Tougaloo entry](https://justice.tougaloo.edu/sundowntown/alba-tx/) fills **Year of Greatest Interest** with **1990**. The app now displays **Year of Greatest Interest: 1990** in its evidence-period field. That source field does not date a specific incident, and the app summary still says no dated incident is supplied.
-- [Grand Saline's Tougaloo entry](https://justice.tougaloo.edu/sundowntown/grand-saline-tx/) dates the reported violence only to **sometime during or after Reconstruction** and says it cannot be dated more precisely. The app now uses the entry's exact timing phrase, without the earlier **1870s** inference. The app summary was not changed.
-- [Page image 5206273](https://images.nypl.org/index.php?id=5206273&t=w), printed page 62: **Armstrong's Motel** has no address in the extracted PDF text. [Page image 5206273](https://images.nypl.org/index.php?id=5206273&t=w), printed page 62: **Watson's Hotel** also has no address in the extracted text. The scan must confirm whether both are genuinely blank.
+- [Grand Saline's Tougaloo entry](https://justice.tougaloo.edu/sundowntown/grand-saline-tx/) gives only **during or after Reconstruction** as the timing. The app now attributes the uncertainty to an anonymous 2006 commenter on the entry. The app summary was not changed.
+- [Page image 5206273](https://images.nypl.org/index.php?id=5206273&t=w), printed page 62: **Armstrong's Motel** and **Watson's Hotel** have no printed address, as confirmed in the second review.
 
 ## Towns near each current drive
 
@@ -88,11 +88,11 @@ I accumulated haversine miles along each cached route and projected each listing
 | Houston to Dallas | 175 | 175 | 151 | Sid's Ranch, Houston, to Mrs. R. Lee Tourist Home, Corsicana, at 5 and 10; to Carleton Hotel, Mexia, at 25 |
 | Houston to Orange | 84 | 84 | 77 | La Jayo Hotel, Houston, to Whitney Hotel, Beaumont, at 5 and 10; to Shadowland Restaurant, Port Arthur, at 25 |
 
-**Final finding:** The **304, 175, and 151 mile** figures hold with the current route geometry and geocoded locations. Full independent confirmation is **not complete** until the page images and location placements are separately checked.
+**Final finding:** The **304, 175, and 151 mile** figures hold with the current route geometry and geocoded locations. The printed listing inventory and headline gaps were confirmed by the second review. The geocoded locations have not been independently checked against historical street maps.
 
-## Provisional source-text inventory
+## Source-text inventory, later checked against page images
 
-This is a transcription of the source PDF's extracted Texas text, not a claim that each letter has been checked in the page image. Categories are inferred from the listing names under the book's common lodging and restaurant heading. Blank addresses mean none appears in the extracted text.
+This table preserves the source PDF's extracted Texas text used in the initial audit. The second review checked the cover and printed pages 60 to 63 against all 98 entries. Categories are inferred from the listing names under the book's common lodging and restaurant heading. Blank addresses mean none is printed.
 
 | # | Printed page | Town heading | Listing name | Inferred category | Address in PDF text |
 | ---: | ---: | --- | --- | --- | --- |

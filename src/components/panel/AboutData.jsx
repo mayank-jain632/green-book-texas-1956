@@ -24,8 +24,8 @@ export function AboutData({ open, onToggle, onContentNote }) {
           entries describe other decades, so an entry may not describe 1956.
         </li>
         <li>
-          <strong>Errors and locations.</strong> The Green Book text came from OCR of scanned pages, and some
-          OCR errors were corrected by hand. Errors may remain. Address matches use today&rsquo;s streets.
+          <strong>Errors and locations.</strong> Green Book entries were transcribed from scanned pages and
+          cross-checked against OCR. Some OCR errors were corrected by hand; errors may remain. Address matches use today&rsquo;s streets.
           Many locations are approximate, placed at a town center, and marked that way on the map.
         </li>
         <li>

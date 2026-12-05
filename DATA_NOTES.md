@@ -9,10 +9,11 @@ Counts and decisions behind the map. Everything below can be regenerated from th
 - The repository's `geojson/` folder contains only the 1947 edition, so no structured 1956 data was available. The 1956 per-page OCR was used as a cross-check.
 - **Method.** Each entry was transcribed by hand from the rendered page image. The script `build_greenbook_csv.py` aligns every transcribed entry to its OCR line and records any difference. Nothing was changed silently.
 - **OCR result.** 42 of 98 entries matched the OCR exactly. 56 have a note in `data/ocr_corrections.md`. Many of those are only stray characters after the address on page 5206273 (a scan edge artifact). Real corrections include "Hotel The1esa" (Hotel Theresa), "C01pus Chlistie" (Corpus Christi), "Loyal Restau1ant" (Royal Restaurant) and "Hotel Jim 413 15 E. Fifth St." (413-15 E. Fifth St.).
-- **Printed gaps and spellings.** Armstrong's Motel (Galveston) and Watson's Hotel (Midland) have no address in the transcription. Names follow the 1956 print where verified; obvious OCR or apparent print errors are normalized and logged. The extracted text reads "Avalon Restauranut" and "Hourist Home"; the current names are Avalon Restaurant and Mrs. L. Winson Tourist Home. The independent audit could not check the page images, so it remains unconfirmed whether those two readings are print typos or OCR errors.
+- **Page-image check.** A second review on 2026-12-05 compared the printed page images (cover and printed pages 60 to 63) against all 98 entries. The cover confirms Fall 1956. No listings were missing or extra, and the addresses matched. Armstrong's Motel (Galveston) and Watson's Hotel (Midland) have no printed address.
+- **Printed gaps and spellings.** The original print contains "Avalon Restauranut," "Hourist Home," and the town heading "Corpus Christie." The app keeps the normalized forms Avalon Restaurant, Mrs. L. Winson Tourist Home, and Corpus Christi. Names follow the print where verified, with these corrections logged rather than silently changed.
 - **Category judgments.** The YMCA and YWCA entries (3) and Sid's Ranch (Houston, the listing does not say what it is) are "other".
 - **Scope.** The Texas section lists lodging and restaurants only. No gas stations, garages or other services appear, so the gap measure applies to lodging and food.
-- Not verified: names were read from page images by one person (the assistant); a second pair of eyes on the page images would be worthwhile before any publication.
+- The independent audit initially relied on extracted PDF text because its reviewer could not open the page images. The second review resolved the entry inventory and printed headline gaps. Geocoded locations were not independently checked against historical street maps.
 
 ## Geocoding
 
@@ -40,7 +41,8 @@ Decisions:
 - **Excluded because the entry states no evidence beyond census data or has no comments (5):** West Orange, White Settlement, Jacinto City, Highlands, Boerne.
 - **Reported elsewhere but not on the site:** no entry URL exists for Terrell, Alvin, Elmo or Leggett, so they were not added.
 - County is not shown on the town entry pages, so the county column was left out. Comanche County is a county-level entry, shown at the approximate county center.
-- **Evidence period** is recorded as the entry states it. Many entries are about other decades (Comanche County 1886 to 1907, Big Spring until World War II, Vidor the 1990s, Highland Park 1913 to 2003). An entry may not describe 1956.
+- **Evidence period** summarizes date information from each entry. Many entries are about other decades (Comanche County 1886 to 1907, Big Spring until World War II, Vidor the 1990s, Highland Park 1913 to 2003). An entry may not describe 1956.
+- Grand Saline's timing is attributed to an anonymous 2006 commenter on its entry, who could not date it more precisely.
 - "Documentary source cited" is this project's reading of each entry's comments (yes, no, or unclear). It is a judgment call.
 - A first fetch with an incomplete URL returned Comanche County, Kansas. All fetches now use exact `-tx` URLs and assert the page is a Texas entry.
 - Quoted recollections in several entries contain slurs and historical terms. None appear in the repo or UI.
@@ -57,6 +59,7 @@ Decisions:
 - Geometry from the OSRM public demo server (one request per route), cached in `data/routes/`. Today's road network.
 - Route endpoints are town centers.
 - Reference table at the default 10-mile buffer: `data/route_summary.csv`.
+- The printed Texas pages list no town between El Paso and Midland. For Houston to Dallas, Corsicana is the next listed town within 5 or 10 miles of today's route; Mexia comes within 25 miles. The page-image check found no omitted intervening Texas listing.
 
 ## Known limits
 
