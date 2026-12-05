@@ -4,7 +4,6 @@ import { ListingMarkers, TownMarkers } from './MapLayers.jsx';
 import { cumulativeMiles, sliceRoute } from '../../lib/routeMetrics.js';
 import { splitByQuality } from '../../lib/groupListings.js';
 import { Legend } from '../panel/Legend.jsx';
-import stateOverview from '../../../public/data/state_overview.json';
 
 const TEXAS_BOUNDS = [[25.82, -106.66], [36.51, -93.49]];
 const PAN_BOUNDS = [[24.8, -107.9], [37.5, -92.2]];
@@ -120,6 +119,17 @@ function FitToRoute({ route, view, buffer, showListings, showTowns, resetCount, 
 }
 
 function BaseMap() {
+  const [stateOverview, setStateOverview] = useState(null);
+  useEffect(() => {
+    let mounted = true;
+    fetch(`${import.meta.env.BASE_URL}data/state_overview.json`)
+      .then((response) => {
+        if (!response.ok) throw new Error(`State outline request failed: ${response.status}`);
+        return response.json();
+      })
+      .then((data) => { if (mounted) setStateOverview(data); });
+    return () => { mounted = false; };
+  }, []);
   return (
     <>
       <TileLayer
@@ -129,7 +139,7 @@ function BaseMap() {
         maxZoom={18}
         updateWhenZooming={false}
       />
-      <GeoJSON
+      {stateOverview && <GeoJSON
         data={stateOverview}
         style={(state) => ({
           color: state.properties.name === 'Texas' ? '#635f52' : '#b9b3a4',
@@ -138,7 +148,7 @@ function BaseMap() {
           interactive: false,
         })}
         interactive={false}
-      />
+      />}
     </>
   );
 }

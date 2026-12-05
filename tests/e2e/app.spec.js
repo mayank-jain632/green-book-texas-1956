@@ -21,7 +21,7 @@ test('route selection reports the longest gap with both bracketing listings', as
   const results = page.getByRole('region', { name: 'Houston to Orange' });
   await expect(results.getByText(/Longest stretch with no Green Book listing within 10 miles/)).toBeVisible();
   await expect(results.getByText(/84 miles/)).toBeVisible();
-  await expect(results.getByText(/today.s road/)).toBeVisible();
+  await expect(results.locator('.result-card > p', { hasText: 'Distance along today’s road between these two listed places' })).toBeVisible();
   await expect(results.getByRole('link', { name: 'Vidor' })).toBeVisible();
 });
 
@@ -29,8 +29,8 @@ test('route strip has ordered text and links focused stops to map markers', asyn
   await openApp(page);
   await page.getByLabel(/El Paso to Dallas/).check();
   const strip = page.locator('.route-strip');
-  await expect(strip.getByText('El Paso')).toBeVisible();
-  await expect(strip.getByText('Dallas')).toBeVisible();
+  await expect(strip.locator('.route-strip-ends span').first()).toHaveText('El Paso');
+  await expect(strip.locator('.route-strip-ends span').last()).toHaveText('Dallas');
   await strip.getByText('Stops in order as text').click();
   await expect(strip.locator('ol li').first()).toBeVisible();
   await strip.locator('.strip-stop').first().focus();
@@ -52,7 +52,9 @@ test('second gap appears on the strip and map while Midland markers remain separ
   const badgeCenter = { x: badgeBox.x + badgeBox.width / 2, y: badgeBox.y + badgeBox.height / 2 };
   const dotCenter = { x: dotBox.x + dotBox.width / 2, y: dotBox.y + dotBox.height / 2 };
   expect(Math.hypot(badgeCenter.x - dotCenter.x, badgeCenter.y - dotCenter.y)).toBeGreaterThanOrEqual(34);
-  await expect(page.locator('.leaflet-overlay-pane path[stroke="#1f5d3a"][stroke-width="2"]').first()).toBeVisible();
+  const leader = page.locator('.leaflet-overlay-pane path[stroke="#1f5d3a"][stroke-width="2"]');
+  expect(await leader.count()).toBeGreaterThan(0);
+  await expect(leader.first()).toHaveAttribute('d', /^M.+L.+/);
 });
 
 for (const [width, height] of [[1440, 900], [768, 1024]]) {
@@ -104,7 +106,11 @@ test('phone popup heading clears controls and hides marker tooltips', async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await openApp(page);
   await page.getByLabel(/Houston to Orange/).check();
+  await page.locator('.texas-map').evaluate((container) => {
+    container.travelMap.setView([30.13, -94.02], 12, { animate: false });
+  });
   const marker = page.locator('.leaflet-marker-icon[title*="Vidor"]').first();
+  await expect(marker).toHaveAttribute('title', /^Vidor: sundown database entry/);
   await marker.focus();
   await page.keyboard.press('Enter');
   const popup = page.locator('.leaflet-popup');

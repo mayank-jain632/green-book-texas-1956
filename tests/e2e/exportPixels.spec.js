@@ -8,6 +8,8 @@ const INK = [29, 26, 22];
 
 test('exported drive PNG keeps marker fills, rings, outlines, and counts', async ({ page }) => {
   test.setTimeout(90000);
+  const tile = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=', 'base64');
+  await page.route('https://*.tile.openstreetmap.fr/**', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: tile }));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue to the map' }).click();
