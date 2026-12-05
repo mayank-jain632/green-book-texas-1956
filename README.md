@@ -5,7 +5,7 @@ An interactive map of Texas built for a UT Austin African American history class
 1. **What a 1956 traveler could look up.** Lodging and restaurant listings from the Texas section of *The Negro Travelers' Green Book*, Fall 1956 edition (98 listings in 24 towns).
 2. **What later research documents.** A hand-compiled sample of 19 entries from the Tougaloo College Sundown Towns Database, each labeled with the entry's own evidence wording.
 
-Live site: https://mayank-jain632.github.io/green-book-texas-1956/
+Live site: [What a Traveler Could Know](https://mayank-jain632.github.io/green-book-texas-1956/)
 
 ## The argument
 
